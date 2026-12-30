@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orchard refactor plan</title>
+<meta name="claude:search" content="One-page interactive plan for refactoring the Orchard skill set. Pick one of four use cases to see its path on a branch of apples, pick what a change touches to see the evidence it needs, open the seven phases, then choose three decisions and copy a reply. Deep green and white with red apples. Also called a proposal, roadmap or decision page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1710);--ink:light-dark(#14241b,#e8f1ea);--soft:light-dark(#4b5f53,#a9bdb0);--leaf:light-dark(#e3f0d6,#173322);--line:light-dark(#c3d5b8,#2f5240);--red:light-dark(#c81e38,#ff7384);--field:#12402b;--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,summary b,.fig b{font-family:Gabarito,Figtree,system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}h2{font-size:clamp(24px,3vw,32px);font-weight:800}h3{font-size:18px;font-weight:600}
+p{margin:0;max-width:68ch}
+.band{padding:clamp(26px,3.6vw,48px) max(16px,calc((100vw - 1160px)/2),4vw)}
+.top{background:var(--field);color:var(--on)}.top p{margin-top:10px;color:#d5e8d8}
+.leaf{background:var(--leaf)}
+button{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:inherit;min-height:44px;cursor:pointer;border-radius:10px;padding:9px 14px;border:1.5px solid;background:none;text-align:start}
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:22px}
+.tabs button{border-color:#6f9a80}.tabs [aria-pressed=true]{background:#fff;color:#12402b;border-color:#fff}
+.tree{position:relative;margin-top:14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tree>svg{position:absolute;inset:0 0 auto;width:100%;height:58px}
+.fruit{position:relative;display:grid;justify-items:center;padding-top:22px;font:600 15px/1.2 Figtree,system-ui,sans-serif;gap:4px}
+.fruit svg{width:min(100%,104px);height:auto;display:block}
+.fruit .skin{fill:#a9c94f;transition:fill .25s}.fruit .shade{fill:#7fa233;transition:fill .25s}
+.ripe .skin{fill:#dc2640}.ripe .shade{fill:#a8152c}
+.key{margin-top:12px!important;font-size:14px}
+.steps{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.steps b{display:none}.steps li{font-size:15px}
+.steps .ripe{font-weight:600}
+.today{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 32px;margin-top:24px;padding-top:20px;border-top:2px solid var(--line)}
+.today p{margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.chips button{border-color:var(--line);background:var(--bg)}.chips [aria-pressed=true]{background:light-dark(#12402b,#e8f1ea);border-color:light-dark(#12402b,#e8f1ea);color:light-dark(#fff,#12402b)}
+.need{display:grid;gap:0}.need div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) minmax(0,1.4fr);gap:6px 24px;padding:12px 0;border-top:1.5px solid var(--line)}
+.need span:last-child{color:var(--soft)}
+details{border-top:1.5px solid var(--line)}details:last-of-type{border-bottom:1.5px solid var(--line)}
+summary{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:4px 16px;align-items:center;min-height:52px;padding:8px 0;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}summary b{font-size:17px;font-weight:600}
+summary i{font-style:normal;font-size:14px;color:var(--soft)}.on summary i{color:var(--red);font-weight:600}
+details>div{padding:2px 0 18px 120px}details li{margin:4px 0}details ul{margin:0 0 8px;padding-left:20px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:26px}
+.fig b{display:block;font-size:clamp(24px,3.4vw,38px);font-weight:800}.fig{font-size:14px;color:var(--soft)}.fig b{color:var(--ink)}
+.ask{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:20px}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;font:600 18px/1.2 Gabarito,Figtree,sans-serif;margin-bottom:6px}
+fieldset p{font-size:15px;color:var(--soft);margin-bottom:8px}
+label.opt{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}input[type=radio]{width:20px;height:20px;accent-color:var(--red);flex:none;margin:0}
+.send{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:24px}
+textarea{width:100%;min-height:128px;margin-top:6px;font:16px/1.5 Figtree,system-ui,sans-serif;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+pre{margin:6px 0 12px;padding:10px 12px;min-height:128px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 Figtree,system-ui,sans-serif;background:var(--bg);border:1.5px solid var(--line);border-radius:10px}
+#copy{background:#c81e38;border-color:#c81e38;color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}.two ul{margin:8px 0 0;padding-left:20px}.two li{margin:5px 0}
+code{overflow-wrap:anywhere;font-size:.92em}
+.foot{margin-top:24px;font-size:14px;color:var(--soft)}
+@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr);gap:10px}.steps b{display:inline-block;width:84px;font-weight:600}.steps li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;font-size:16px}.ask{grid-template-columns:minmax(0,1fr);gap:20px}details>div{padding-left:0}}
+@media(max-width:600px){.tabs,.figs,.today,.send,.two{grid-template-columns:minmax(0,1fr)}.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.need div{grid-template-columns:minmax(0,1fr)}summary{grid-template-columns:76px minmax(0,1fr)}summary i{grid-column:2}.fruit{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<header class="band top">
+<h1>One loop fits all four use cases</h1>
+<p>Work is done when you can check, quickly, that the final change does what was asked. So build the check, not the team: another agent adds another claim, a check adds evidence.</p>
+<p>Pick a use case to see its path.</p>
+<div class="tabs" id="tabs" role="group" aria-label="Use case"></div>
+<div class="tree" id="tree"></div>
+<p class="key">Red apple: this step changes. Green apple: it works as today.</p>
+</header>
+
+<main>
+<section class="band" aria-live="polite">
+<h2 id="ucname"></h2>
+<ol class="steps" id="steps"></ol>
+<div class="today"><div><h3>Broken today</h3><p id="broken"></p></div><div><h3>Proof that it is fixed</h3><p id="proof"></p></div></div>
+</section>
+
+<section class="band leaf">
+<h2>The claim picks the evidence, not the job title</h2>
+<p style="margin-top:8px">What does the change touch? The plan promises this evidence, and a script checks that it exists on the final change.</p>
+<div class="chips" id="chips" role="group" aria-label="What the change touches"></div>
+<div class="need" id="need" aria-live="polite"></div>
+</section>
+
+<section class="band">
+<h2>Seven phases, and you can stop after any of them</h2>
+<p style="margin:8px 0 18px">Baseline to platform split run in order. The last three can go in any order. Open a phase for its rules.</p>
+<div id="phases"></div>
+<div class="figs">
+<div class="fig"><b>13 to 12</b>skills: <code>handoff</code> joins <code>verify</code></div>
+<div class="fig"><b>3 to 2</b>workflows</div>
+<div class="fig"><b>7 to 3</b>role files</div>
+<div class="fig"><b>27k to 15k</b>words behind the smallest loop. 15k is an estimate</div>
+</div>
+</section>
+
+<section class="band leaf">
+<h2>Your three decisions</h2>
+<p>Made on 22 December 2026: the first option in all three.</p>
+<div class="ask" id="ask"></div>
+<div class="send">
+<div><label for="note"><h3>Anything to change first?</h3></label><textarea id="note" placeholder="For example: drop the from-scratch phase"></textarea></div>
+<div><h3>Your reply</h3><pre id="reply"></pre><button id="copy" type="button">Copy reply</button> <span id="done" role="status"></span></div>
+</div>
+</section>
+
+<section class="band">
+<div class="two">
+<div><h2>What stays</h2><ul>
+<li>You approve the plan and accept the result. No skill commits, posts or spends without asking.</li>
+<li>The author never reviews its own work.</li>
+<li>A test is seen failing first, then cannot be edited.</li>
+<li>Gherkin <code>.feature</code> files stay required. An empty folder is enough to start.</li></ul></div>
+<div><h2>Know before you start</h2><ul>
+<li>The loop has no proof yet. In the November evals, <code>run</code> and <code>verify</code> scored below using no skills. The sandbox blocked the Swift build, so this settles nothing.</li>
+<li>The last full eval run took 34 minutes and cost 18.63 USD.</li>
+<li>69 files have uncommitted changes. One new experiment file has 11 private-name hits to redact before any commit.</li></ul></div>
+</div>
+<p class="foot">Status: Waiting for your approval. 22 December 2026, last changed 23 December. All 20 rules, risks and sources: <code>.10x/specs/2026-12-22-four-use-cases-design.md</code></p>
+</section>
+</main>
+
+<script>{
+const $=i=>document.getElementById(i),names=['Start','Claim','Work','Evidence','Decision'];
+const review='A separate agent reviews. You accept or send back, and are asked product decisions only.';
+const UC=[
+{n:'Daily work',s:'Daily work in an iOS project you know',ripe:[1,2,3,4],need:[0,1,2],
+ t:['The project profile already exists.','One row: what must be true, how it is now, which files, which evidence.','Your session writes the test, then the code. No second coding agent.','A screenshot for a screen, a test for a rule. A missing promised picture blocks.',review],
+ b:'The smallest loop pulls in 21 files. A small change that is not a bug has no short path to evidence. Even one package starts a separate coding agent.',
+ p:'Change one label in the sample app: before and after screenshots, a one-row plan, and one separate agent: the reviewer.'},
+{n:'New to a project',s:'You just joined an iOS project',ripe:[0,1,2,3,4],need:[0,1,2,3,4],
+ t:['explore writes a map: architecture, dependencies, navigation, networking, error handling, tests.','The plan reads only the map rows that the change touches.','Copy the example file that the map names for that pattern.','A script checks that cited files exist and have not changed. One real action is traced to check the map.',review],
+ b:'The explore skill is not listed, saves no file, has no eval, and never mentions error handling.',
+ p:'Map the sample: every topic has a file behind it, and a planted mismatch between docs and code is found.'},
+{n:'From scratch',s:'You build an iOS app from nothing',ripe:[0,1,2,3,4],need:[0,1,2,3,5],
+ t:['adopt asks once: platform, iOS version, first action, architecture. Commands are marked planned.','The first plan is always the thinnest working app.','One screen, one action, one stored value, plus build, tests and lint.','Every planned command runs and passes, with the first screenshot.','You accept and make the first commit. From here it is daily work.'],
+ b:'An empty project fails the profile check with 12 missing keys, so every skill stops.',
+ p:'Ask for a habit tracker in an empty folder: thinnest app first, no invented command, then one small change on top.'},
+{n:'Other platforms',s:'Android, C/C++, Rust and others',ripe:[0,2,3,4],need:[0,1,2,3,6],
+ t:['adopt asks for the project’s own commands. It never guesses an Apple one.','The same one-row or full plan.','Core standards apply. A platform pack adds its own, when one exists.','The same table. For C++, a sanitizer run; for a service, a contract test.',review],
+ b:'On Rust, Android and empty projects, discovery suggests running xcodebuild.',
+ p:'Fix a planted bug in a small C++ library, with no Apple command anywhere and no core file changed.'}];
+const EV=[
+['A screen','Screenshot in that state, and a UI check that reads it','a unit test'],
+['Steps or navigation','Recording of the UI test','a picture of the last step'],
+['A rule or calculation','Unit or property test, seen failing first','a picture'],
+['A server or caller contract','Contract or integration test, with request and reply','a test against a mock'],
+['Stored data','Migration test that starts from old data','a fresh install'],
+['Memory or concurrency','Sanitizer or race detector run','one passing run'],
+['Speed or size','Measurement before and after, same machine','a reasoned argument'],
+['Nothing, it is a refactor','The existing tests, unedited, passing before and after','new tests']];
+const PH=[
+['Phase 0','Baseline',['Start from a clean tree.','Write one eval per use case, and one for needless questions. Run them on today’s skills.','Drop any new path that does not beat using no skills.'],'the five new evals have a recorded result.'],
+['Phase 1','Evidence',['Choose evidence by the claim.','A scenario says what a person gets. A unit test holds the exact rule behind it. One never stands in for the other.','The plan promises it; the verdict script checks it.','Every result in a report stands with its evidence: the picture, and each test by name.','The profile holds the capture commands, like build and test.'],'a missing promised screenshot gives “Not ready”, and a waived one does not.'],
+['Phase 2','Daily work',['Two plan sizes, small and full, for every kind of change.','Start with one agent. Each extra package needs a reason.','Every plan and report says which features the change affects, and only those.','A test runs only when the change can make it fail, and the plan says why for each one.','One workflow for features and fixes.','Each part of the loop has one home.','Resume a stopped run from its files, not from memory.','Load only what the change touches.','Always start from the latest base branch, unless you name another one.','Ask only for product decisions. Settle the rest and show the proof.','The plan has three parts: What, Why and How. The report leaves out Why and names its plan.','Every plan and report has an ID in its title: the day, a letter, a number.','The report shows before and after: code for a small change, one row per behaviour for a large one.','Pictures are full screenshots, never cropped.','Every report shows the execution time of each round, measured by a script.'],'the label-change, bug-fix and no-needless-question evals pass within the word budget, one agent is measured against two, and a new session finishes a stopped run.'],
+['Phase 3','Platform split',['Move iOS facts to platforms/ios.','With no pack, say so and use the project’s commands.','A script fails when core names a platform tool.'],'iOS evals score as before, and other projects see no Apple command.'],
+['Phase 4','Explore',['Write the map for the person, not for the agent.','Check the map like any other claim.'],'the explore eval passes, planted mismatch included.'],
+['Phase 5','From scratch',['Make the first plan the thinnest working app.','Leave this mode as soon as it works.'],'the empty-folder eval passes, and a second small change runs on the result.'],
+['Phase 6','Second platform',['Ship a pack only with a sample that proves it.'],'its eval passes with no core file changed.']];
+const ASK=[
+['d1','A promised picture is missing','Today this is only a note.',['Block: “Not ready”','Keep it as a note']],
+['d2','Feature and bug-fix workflows','More than half of the lines are the same.',['Merge into one','Keep two']],
+['d3','Second platform','C/C++ tools already run on your machine. Android and Rust need an install.',['C/C++','Android','Rust']]];
+let S={uc:0,ev:[0,2],d1:0,d2:0,d3:0,note:''};
+const apple='<svg viewBox="0 0 100 112" aria-hidden="true"><path d="M50 40C49 26 51 14 56 2" fill="none" stroke="#5b3a21" stroke-width="5" stroke-linecap="round"/><path d="M55 22C64 6 82 6 92 14 84 28 68 32 55 22Z" fill="#5fa348"/><path d="M55 22C68 20 80 17 92 14" stroke="#3b7a2c" stroke-width="2" fill="none"/><path class="skin" d="M50 40C38 28 10 32 9 62 8 88 28 110 41 109 46 109 47 106 50 106 53 106 54 109 59 109 72 110 92 88 91 62 90 32 62 28 50 40Z"/><path class="shade" d="M91 62C90 45 81 35 71 34 84 60 74 92 48 106 53 106 54 109 59 109 72 110 92 88 91 62Z"/><path d="M22 56C24 47 30 43 36 43" stroke="#fff" stroke-opacity=".6" stroke-width="5" stroke-linecap="round" fill="none"/></svg>';
+$('tree').innerHTML='<svg viewBox="0 0 1000 58" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C160 8 300 40 480 24S820 8 1000 26L1000 34C820 20 660 40 480 36S170 26 0 50Z" fill="#7a5233"/><path d="M0 44C170 22 300 48 480 32S820 18 1000 31L1000 34C820 20 660 40 480 36S170 26 0 50Z" fill="#5b3a21"/></svg>'+names.map(n=>`<div class="fruit">${apple}<span>${n}</span></div>`).join('');
+$('tabs').innerHTML=UC.map((u,i)=>`<button type="button" id="uc${i}">${u.n}</button>`).join('');
+$('chips').innerHTML=EV.map((e,i)=>`<button type="button" id="ev${i}">${e[0]}</button>`).join('');
+$('phases').innerHTML=PH.map((p,i)=>`<details id="ph${i}"><summary><b>${p[0]}</b><b>${p[1]}</b><i></i></summary><div><ul>${p[2].map(r=>`<li>${r}</li>`).join('')}</ul><p><strong>Done when</strong> ${p[3]}</p></div></details>`).join('');
+$('ask').innerHTML=ASK.map(a=>`<fieldset><legend>${a[1]}</legend><p>${a[2]}</p>${a[3].map((o,i)=>`<label class="opt"><input type="radio" name="${a[0]}" id="${a[0]}-${i}" value="${i}">${o}${i?'':' (recommended)'}</label>`).join('')}</fieldset>`).join('');
+const reply=()=>{const n=S.note.trim();return (n?'Plan: change this first: '+n:'Plan: approved.')+'\n'+ASK.map((a,i)=>`${i+1}. ${a[1]}: ${a[3][S[a[0]]]}`).join('\n')};
+const draw=()=>{const u=UC[S.uc];
+ UC.forEach((_,i)=>$('uc'+i).setAttribute('aria-pressed',i===S.uc));
+ document.querySelectorAll('.fruit').forEach((f,i)=>f.classList.toggle('ripe',u.ripe.includes(i)));
+ $('ucname').textContent=u.s;$('broken').textContent=u.b;$('proof').textContent=u.p;
+ $('steps').innerHTML=u.t.map((t,i)=>`<li class="${u.ripe.includes(i)?'ripe':''}"><b>${names[i]}</b><span>${t}</span></li>`).join('');
+ EV.forEach((_,i)=>$('ev'+i).setAttribute('aria-pressed',S.ev.includes(i)));
+ $('need').innerHTML=EV.map((e,i)=>S.ev.includes(i)?`<div><strong>${e[0]}</strong><span>${e[1]}</span><span>Not enough alone: ${e[2]}</span></div>`:'').join('')||'<p>Pick at least one. A change that touches nothing needs no evidence.</p>';
+ PH.forEach((_,i)=>{const on=u.need.includes(i),d=$('ph'+i);d.classList.toggle('on',on);d.querySelector('i').textContent=on?'Needed for '+u.n.toLowerCase():'Not needed for this one'});
+ ASK.forEach(a=>{$(a[0]+'-'+S[a[0]]).checked=true});
+ $('reply').textContent=reply();
+ try{localStorage.setItem('orchard-plan',JSON.stringify(S))}catch{}
+};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.uc=+b.id.slice(2);draw()}};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.id.slice(2);S.ev=S.ev.includes(i)?S.ev.filter(x=>x!==i):[...S.ev,i];draw()};
+$('ask').onchange=e=>{S[e.target.name]=+e.target.value;$('done').textContent='';draw()};
+$('note').oninput=e=>{S.note=e.target.value;$('done').textContent='';draw()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(reply());$('done').textContent='Copied. Paste it in the chat.'}catch{getSelection().selectAllChildren($('reply'));$('done').textContent='Selected. Press copy on your keyboard.'}};
+const start=d=>{let o={};try{o=JSON.parse(localStorage.getItem('orchard-plan'))||{}}catch{}S={...S,...o,...(d||{})};$('note').value=S.note;draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}</script>
+</body></html>
