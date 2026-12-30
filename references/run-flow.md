@@ -1,7 +1,7 @@
 # Run flow: rounds, briefs, findings, acceptance
 
 Used by `run` and by the coordinator role (`$ORCHARD/roles/coordinator.md`). The approved plan file is the contract.
-The rules of a run (one writer per file, walls between author and reviewer, tiers, isolation levels, when a run ends
+The rules of a run (one writer per file, walls between author and reviewer, tiers, when a run ends
 early) are in `$ORCHARD/docs/workflow-model.md`; this file is the procedure that applies them. The project's guides
 and profile override anything here.
 
@@ -31,14 +31,13 @@ nothing changed; the run never waits mid-way for an answer.
    expands none of them.
 5. **Starting state.** `python3 -I $ORCHARD/scripts/evidence.py state` and `git status --short`, recorded in the
    evidence file, so the report can say what was there before.
-6. **Run log.** `python3 -I $ORCHARD/scripts/runlog.py start --workflow <workflow> --skill run --task <name>
-   --isolation <level>`; keep the RUN_ID for the events in section 7.
+6. **Run log.** `python3 -I $ORCHARD/scripts/runlog.py start --workflow <workflow> --skill run --task <name>`;
+   keep the RUN_ID for the events in section 7.
 
 ## 2. Package brief
 
-One implementer per work package, started by the coordinator on the tier the plan gives the package. The brief is
-the agent's whole world: it does not see the conversation, any memory, or another package's work, so the brief
-carries everything it needs and nothing else. Write it as a file in `<plans_dir>/<name>/` and hand the implementer
+One implementer per work package, started by the coordinator on the tier the plan gives the package. The
+implementer sees only its brief. Write it as a file in `<plans_dir>/<name>/` and hand the implementer
 that file.
 
 ```markdown
@@ -63,7 +62,7 @@ Follow $ORCHARD/skills/implement/SKILL.md. In short: for each scenario row, writ
 cheapest kind that can observe it ($ORCHARD/references/test-strategy.md); run it and see it fail for the right
 reason, recorded with `--files <the test file>`; after that the test file is not edited (a wrong test is a reason
 to stop and say "test defect"); write the least code that passes; remove what your change made unused; review your diff against
-$ORCHARD/references/review-checklist.md part C. The bar is $ORCHARD/references/standards.md.
+$ORCHARD/references/code-standards.md part C, which is also the bar.
 
 ## Commands
 Build: <build>. Tests, scoped to this package: <test.unit with its scope>; <test.behaviour, in-process only>.
@@ -75,7 +74,7 @@ once per run.
 ## Stop and report, do not reach
 - You need a file you do not own, or a locked file.
 - The plan is wrong or impossible as written: say what and why; do not work around it.
-- Three loops of the same failing test without convergence.
+- The loops are used up (the `implement` skill, step 7).
 - The change would touch something the plan did not name: a public interface, a fixture, text a person sees, stored
   data, a call to the backend, a dependency, a build setting or a CI step.
 
@@ -91,9 +90,6 @@ Commit, push, branch, stage for commit, or mention an AI or a tool in code, comm
 ## Return
 Exactly the format in $ORCHARD/references/run-flow.md, section 3.
 ```
-
-A plan with one package, or a package the plan gives to the main session, may be built by the main session itself;
-the run is then logged at the Shared level.
 
 ## 3. Implementer return
 
@@ -159,7 +155,7 @@ uncommitted: in the working copy `git add -A -N . && git diff HEAD --binary > <p
 then in the main tree `git apply --3way <patch>`. A conflict means the split was wrong: the run ends early with both
 sides in the report; the split is the developer's to change in the plan.
 
-Packages with no dependency between them run side by side, up to `workers`; the others run in order. Two test runs
+Packages with no dependency between them run side by side; the others run in order. Two test runs
 never share one simulator (`device_policy`).
 
 ## 5. Review
@@ -167,25 +163,20 @@ never share one simulator (`device_policy`).
 **Full review**, after round 1, and again only when section 7 calls for it: the reviewer role
 (`$ORCHARD/roles/reviewer.md`), a separate read-only agent on the strong tier. It receives the repository root, the
 target "working tree", the plan file path and the project's review rules. It is not given the implementers' briefs,
-returns or reasoning. It judges the change against the plan with `$ORCHARD/references/review-checklist.md` and
+returns or reasoning. It judges the change against the plan with `$ORCHARD/references/code-standards.md` and
 returns general comments and inline findings in that file's output format (part E).
 
 **Review of fixes**, after each fix round: the same role on the light tier, given only the findings that were fixed
-and the diff since the last review. It answers per finding: fixed, not fixed, or fixed and broke something (a new
-finding). It also accounts for every hunk of that diff: the finding the hunk fixes, or "fixes no finding" with what
-it changes. A hunk that fixes no finding was not asked for; it is judged as new work by the line review of the
-checklist, and when more than a few lines are in that state the coordinator calls a second full review (section 7,
-step 5). A hunk in a test file that changes a test no finding names is always reported.
-
-The reviewer never fixes. The agent that fixes a finding is not the one that raised it.
+and the diff since the last review; what it answers is in the checklist's part E. When more than a few lines of
+that diff fix no finding, the coordinator calls a second full review (section 7, step 5).
 
 ## 6. Findings
 
-The labels and what blocks are in `$ORCHARD/references/review-checklist.md`, part D. In a run:
+The labels and what blocks are in `$ORCHARD/references/code-standards.md`, part D. In a run:
 
-- **What blocks** (a Blocker or a Risk, anything at High or Medium) opens a fix round. Each fix starts with a test
+- **What blocks** opens a fix round. Each fix starts with a test
   that fails because of the finding.
-- **What does not block** (a NOTE, Low, NIT) is not fixed in the run. It goes to the developer in the test report,
+- **What does not block** is not fixed in the run. It goes to the developer in the test report,
   "What I need from you", with a recommendation; the developer decides at acceptance.
 - **Open questions** from the general review go to the developer in the test report. One that must block is also an
   inline finding.
@@ -213,47 +204,38 @@ The labels and what blocks are in `$ORCHARD/references/review-checklist.md`, par
    goes to Ready with the verdict "Blocked" and the failure in the report.
    Every loop of a package that ends failing, and every required check that still fails at the end of a round, is
    logged with its cause: `runlog.py event <RUN_ID> loop_failed --cause <cause> --round <r> --note "<package or
-   check>"`. The coordinator sets the cause from the evidence, not from the return's own words: `plan_gap` (the
-   plan was wrong, unclear or incomplete: a "Plan problems" entry the code confirms), `executor` (the plan was right
-   and the work was not), `test_defect` (the test was wrong), `flaky` (it passes and fails on the same code),
-   `environment` (simulator, device, backend or tool), `blocked` (a file not owned, a lock, a missing answer). When
+   check>"`. The coordinator sets the cause from the evidence, not from the return's own words; the causes are
+   listed by `runlog.py --help`. When
    the evidence does not decide between two, it logs the one that is cheaper to rule out next and says so in the
    note.
-7. **At most three rounds** in all. A package that fails two loops on its tier runs its third on strong, with both
-   failures in its brief (`runlog.py event <RUN_ID> step_up`); after that it is not tried again. Review rounds that
-   run out do not stop the run: the remaining findings go into the report.
+7. **At most three rounds** in all. A package's third loop runs on strong (`$ORCHARD/docs/workflow-model.md`,
+   "Tiers"); log `runlog.py event <RUN_ID> step_up`.
 8. **Before the report:** `evidence.py held <evidence file>` and `plan_seal.py check <plan>` (sections 3 and 1);
-   then `evidence.py stale <evidence file>`; a stale result is run again, or reused only where
-   `affected_map` shows the later edits did not touch it, or reported as not verified. For each scenario not
+   then `evidence.py stale <evidence file>` (`$ORCHARD/references/test-strategy.md`, section 10). For each scenario not
    delivered, its code and tests are removed and the plan's "Result" says why.
 
-**Ending early.** The run ends early, reports both sides and stops, only when going on would mean guessing: sources
-conflict with no rule to settle them, a locked file would have to change, the plan is wrong, a required profile key
-is missing, or working copies conflict. Log it: `runlog.py event <RUN_ID> ended_early --note "<reason>"`.
+**Ending early.** The conditions are in `$ORCHARD/docs/workflow-model.md`, "Gates". Log it: `runlog.py
+event <RUN_ID> ended_early --note "<reason>"`.
 
-Other run log events, recorded when they happen, never estimated afterwards: `tier`, `loop_failed`, `first_try_fail`, `flaky`,
-`wait` (on a device or the backend), `send_back`. Tokens and time per role come from the tool where it reports them;
-otherwise "not available".
+Run log events are recorded when they happen, never estimated afterwards. Tokens and time per role come from the
+tool where it reports them; otherwise "not available".
 
 ## 8. Real-backend check
 
 When the server's behaviour is not sure (a status code, an error body, an ordering, a field the spec does not pin),
 test the hypothesis against the real backend instead of guessing.
 
-- The four rules for any call to the real backend are in `$ORCHARD/references/test-strategy.md`, section 5: test
-  environments only, one targeted call, clean up, record shapes and never secrets.
+- Follow the four rules for any call to the real backend (`$ORCHARD/references/test-strategy.md`, section 5).
 - Run it with the project's integration command scoped to the question, or one request, through `evidence.py record
   --check integration`.
 - Record the hypothesis, the environment, the request shape, the status, the reply shape, and whether the data was
   cleaned up, for the test report's "Real-backend checks" table.
-- A reply that contradicts the plan is a gap: classify it with `$ORCHARD/references/gap-classification.md`. It is
-  never a reason to change the plan, a scenario or a test quietly.
+- A reply that contradicts the plan is a gap: classify it with `$ORCHARD/references/gap-classification.md`.
 
 ## 9. Test report
 
 `handoff` writes the report from `$ORCHARD/templates/test-report.md` to
-`<reports_dir>/<YYYY-MM-DD>-<name>-test-report.md`, from the evidence file, the findings and the plan only. At the
-Strict level a separate report writer does it (`$ORCHARD/roles/report-writer.md`). The verdict is the one
+`<reports_dir>/<YYYY-MM-DD>-<name>-test-report.md`, from the evidence file, the findings and the plan only. The verdict is the one
 `$ORCHARD/scripts/verdict.py` prints from the evidence file, the plan and the latest review, quoted as it is.
 
 Then the coordinator updates the plan file: fills "Result", lists what was not delivered and why, and sets the

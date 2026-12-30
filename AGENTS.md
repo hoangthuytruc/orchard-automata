@@ -9,12 +9,12 @@ The governing idea is zero trust: an agent's statement is a claim, never a resul
 | Folder | Holds |
 | --- | --- |
 | `skills/<name>/SKILL.md` | The twelve skills. Each one is a procedure an agent follows |
-| `roles/` | The briefs for the roles a workflow starts: coordinator, planner, implementer, verifier, reviewer, documenter, report writer |
+| `roles/` | The briefs for the roles a workflow starts: coordinator, planner, implementer, verifier, reviewer, documenter |
 | `workflows/` | The three shipped workflows: `feature-development`, `bug-fix`, `review-only` |
-| `references/` | Standards, the review checklist, the test strategy and the other references the skills cite |
+| `references/` | The code standards and review, the test strategy and the other references the skills cite |
 | `scripts/` | The checks the skills run: profile, lock, scenario gate, evidence, run log, leak check |
 | `templates/` | The files a project or a task copies: profile, review rules, agents map, plan, test report, workflow |
-| `docs/` | The model: principles, boundaries, scopes, workflow model, terms |
+| `docs/` | The model: principles (one page), scopes, workflow model |
 | `adapters/<tool>/` | How one tool installs the skills and starts a role. No rule lives there |
 | `sample/Ledger/` | The sample project every skill and workflow is proved on |
 
@@ -43,19 +43,20 @@ The governing idea is zero trust: an agent's statement is a claim, never a resul
 
 ## A skill called alone
 
-Every skill called alone, outside a run, opens and closes the same way. In a run, the coordinator does this once for the whole run instead.
+Every skill called alone, outside a run, opens and closes the same way. It has no approved plan: the task as the developer stated it stands in for the plan. In a run, the coordinator does this once for the whole run instead.
 
-1. **Profile.** `python3 -I "$ORCHARD/scripts/profile_check.py" check .orchard/profile.md --root . --skill <name>`: only the keys the skill reads (column "Read by" in [templates/project-profile.md](templates/project-profile.md)). `plan` and `run` are listed on every required key, so for them it is the full check.
+1. **Profile.** `python3 -I "$ORCHARD/scripts/profile_check.py" check .orchard/profile.md --root .`.
    - Exit 0: go on.
-   - Exit 2: a required key the skill reads is missing. Stop, name the keys, and point the developer to `adopt`.
+   - Exit 2: a required key is missing. Stop, name the keys, and point the developer to `adopt`.
    - Exit 3: the source file of the listed values changed since the developer confirmed them, or git does not track it. Discover only those values again (`adopt`, step for changed sources). If a value now differs from the confirmed one, stop and show both to the developer.
 2. **Run log.** `python3 -I "$ORCHARD/scripts/runlog.py" start --workflow <W> --skill <name> --task "<one line>"`, where `<W>` is the workflow the skill is a step of (`debug` as the first step of a bug fix: `bug-fix`), else `alone`; keep the printed `RUN_ID`. Record the tier the skill runs on as `runlog.py event RUN_ID tier --tier <strong|light>`, once, and again on a change; record other events as the skill says.
-3. **Close.** `python3 -I "$ORCHARD/scripts/runlog.py" finish RUN_ID --outcome <delivered|green|red|blocked|ended_early> [--findings N] --tokens <N|na> [--seconds N]`. Tell the developer the outcome, where the output is, what waits for them, and the `RUN_ID`. `--tokens` and `--seconds` are the numbers the tool reports for this skill's session; when it reports no tokens, pass `--tokens na`, and leave out `--seconds` when it reports no time. They are never estimated.
+3. **Lock.** `python3 -I "$ORCHARD/scripts/lock_check.py" snapshot <reports_dir>/<name>.lock.json <locked_globs>`, each glob in single quotes. Not for `adopt` and `update-docs`, whose work is in the locked files, nor for a skill that only reads.
+4. **Close.** `python3 -I "$ORCHARD/scripts/lock_check.py" verify <reports_dir>/<name>.lock.json` first, where a snapshot was taken: exit 1 means a locked file changed or a commit was made; say which, and the outcome is `blocked`. Then `python3 -I "$ORCHARD/scripts/runlog.py" finish RUN_ID --outcome <delivered|green|red|blocked|ended_early> [--findings N] --tokens <N|na> [--seconds N]`. Tell the developer the outcome, where the output is, what waits for them, and the `RUN_ID`. `--tokens` and `--seconds` are the numbers the tool reports for this skill's session; when it reports no tokens, pass `--tokens na`, and leave out `--seconds` when it reports no time. They are never estimated.
 
 ## What no skill ever does
 
-No skill commits, pushes, creates a branch or tag, or opens, approves or merges a pull request. No skill writes to a tracker, wiki or design tool. No text a skill produces mentions an AI or a tool. The rules behind these are in [docs/boundaries.md](docs/boundaries.md).
+No skill commits, pushes, creates a branch or tag, or opens, approves or merges a pull request. No skill writes to a tracker, wiki or design tool. No text a skill produces mentions an AI or a tool. External sources are read-only ([docs/scopes.md](docs/scopes.md)).
 
 ## Starting a role on your tool
 
-Roles are bound to real agents by the project's agents map (`.orchard/agents.md`, overridden by `.orchard/agents.local.md`; template in [templates/agents.md](templates/agents.md)). How your tool starts a role is in its adapter: [claude-code](adapters/claude-code/README.md), [codex](adapters/codex/README.md), [cursor](adapters/cursor/README.md).
+Roles are bound to real agents by the project's agents map (`.orchard/agents.md`, overridden by `.orchard/agents.local.md`; templates in [templates/agents.md](templates/agents.md) and [templates/agents.local.md](templates/agents.local.md)). How your tool starts a role is in its adapter: [claude-code](adapters/claude-code/README.md), [codex](adapters/codex/README.md), [cursor](adapters/cursor/README.md).

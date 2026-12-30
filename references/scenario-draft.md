@@ -41,9 +41,8 @@ sentence that states two behaviours into two lines. Leave out, with the reason: 
 behaviour that another feature owns, a shared rule that the owning feature already proves, and anything the
 project's scope page puts outside the release.
 
-A line that only says a control, a layout or a text is present is not a behaviour. Fold it into the scenario whose
-outcome shows it, or leave it out as `none: design check`. Write a scenario for it only when product would refuse
-to ship without that outcome.
+A line that only says a control, a layout or a text is present is not a gate scenario (scenario gate, section 2).
+Fold it into the scenario whose outcome shows it, or leave it out as `none: design check`.
 
 ## 3. Writing a scenario
 
@@ -56,12 +55,10 @@ Defaults; the project's feature-file format, tags and id scheme win.
 - **Group under the product rule** the scenarios prove, in the product's words.
 - **Order:** entry and structure, core journey, variations by role and state, input validation and limits,
   failures and recovery, leaving and exit. Happy path first inside each.
-- **The person's words:** what they see and do. Quote on-screen text exactly as the frame or spec gives it. No
-  view, model, API or fixture names.
+- **The person's words:** what they see and do. Quote on-screen text exactly as the frame or spec gives it.
 - **A title that states the outcome** ("A refund is returned to the balance"), not the action ("Refund test").
 - **Server values:** write "the limit the server sends", not the number.
-- **Provisional ids** `N1`, `N2`, … in the plan. `update-docs` assigns the real ids by `scenario_id_pattern`;
-  ids are never reused.
+- **Provisional ids** `N1`, `N2`, … in the plan. `update-docs` assigns the real ids.
 - **Basis:** `Spec`, `Design`, `Spec + Design`, or `Team decision` (confirmed, with who and date).
 - **Tests:** name the kind of test that will prove each (`$ORCHARD/references/test-strategy.md`, section 4), its
   oracle when it is not a plain example, and which test double it needs. Do not write tests while planning.
@@ -97,7 +94,9 @@ Example rows:
 - a requirement row names no scenario and gives no `none: <reason>`;
 - a requirement row names a scenario that section 5 does not define;
 - a proposed scenario is in no requirement row (nothing requires it) and is not a team decision to confirm;
-- a proposed scenario has no valid basis or no evidence.
+- a proposed scenario has no valid basis or no evidence;
+- an added, changed or removed scenario has no row in the top part's "Scenarios" table, or its row has an empty
+  Before or After (a removed scenario needs no After).
 
 It also prints review flags, which do not fail the check: a requirement with three or more scenarios (likely
 duplicates) and a scenario that covers four or more requirements (possibly too broad). Look at each and either

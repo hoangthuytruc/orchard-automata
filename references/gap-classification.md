@@ -29,13 +29,12 @@ By the effect on the person using the app, if the gap reached them:
 | Medium | They finish, but only with a workaround, a retry or a degraded state |
 | Low | Cosmetic, or on a path few people take |
 
-An app defect or fixture drift that becomes a finding is labelled with the review checklist's labels
-(`$ORCHARD/references/review-checklist.md`, part D); the gap severity above is what the report shows the developer.
+An app defect or fixture drift that becomes a finding is labelled with the review labels
+(`$ORCHARD/references/code-standards.md`, part D); the gap severity above is what the report shows the developer.
 
 ## Rules
 
-- Record the evidence under the four real-backend rules (`$ORCHARD/references/test-strategy.md`, section 5):
-  request shape, status, reply shape; no tokens or personal data.
+- Record the evidence under the four real-backend rules (`$ORCHARD/references/test-strategy.md`, section 5).
 - Each gap has one owner. The developer sends any message; a skill only drafts it.
 - A gap owned outside the app is not fixed in the app. It is listed for the developer with what it blocks; a
   required check it leaves failing makes the verdict "Blocked" (`$ORCHARD/references/run-flow.md`, section 7).

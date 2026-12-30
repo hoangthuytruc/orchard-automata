@@ -1,7 +1,6 @@
 # Technical debt taxonomy and scoring
 
-Used by the `debt` skill. Technical debt is defined in `$ORCHARD/docs/terms.md`. The report is the deliverable:
-`debt` measures and ranks; it fixes nothing.
+Used by the `debt` skill. Technical debt is work on internal quality that was put off and now costs more.
 
 ## Categories and how to find each (cheapest signal first)
 

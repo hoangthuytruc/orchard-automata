@@ -1,16 +1,20 @@
 # Test report: <name>
 
 <!-- Top part: for the developer. One screen, plain words, enough to accept or send back. Verdict first.
-     No paths, type names, test names or commands up here. -->
+     No paths, type names, test names or commands up here, outside the "What was built" table. -->
 
 ## Verdict
 <Ready to accept | Not ready | Blocked>, in one sentence with the reason.
 <!-- The verdict is the first line printed by scripts/verdict.py, quoted, never written by hand; its reasons, in plain words.
-     Every delivered scenario links at least one piece of evidence (docs/principles.md, "What counts as evidence").
+     Every delivered scenario links at least one piece of evidence (references/test-strategy.md, section 10).
      Pictures that could not be captured are the script's gaps, named under What was built; they do not decide the verdict. -->
 
 ## What was built
-- <behaviour, in the person's words> <screenshot, or screen recording for a journey, where one could be captured; otherwise "no picture: <why>">
+<!-- One row per delivered scenario. Expected is the plan's "After"; actual is what ran on the final change, in the
+     same type of evidence. A picture that could not be captured: "no picture: <why>". -->
+| Scenario | Expected: the plan's "After" | Actual: on the final change |
+| --- | --- | --- |
+| <behaviour, in the person's words> | <the plan's evidence> | <screenshot · recording · the code with its test result> |
 
 ## What was not built
 - <behaviour>: <why>. Its code and tests were removed.
@@ -28,7 +32,7 @@ Or: nothing; say "accept" to close.
 ---
 
 # Detail
-Plan: <path> · Final change: <commit + diff hash> · Workflow: <name> · Isolation: <level> · Rounds: <n>
+Plan: <path> · Final change: <commit + diff hash> · Workflow: <name> · Rounds: <n>
 
 ## Scenarios
 <!-- A ticket's acceptance criterion appears here only through its scenario, or as the plan's stated reason for none

@@ -14,9 +14,8 @@ Judge the change by evidence that its behavioural contracts hold, not by how pla
 
 ## What to read first, every review
 
-1. `$ORCHARD/references/review-checklist.md`: the general review, the line review, the finding labels and the output format. The labels and the format there are the only ones used.
-2. `$ORCHARD/references/standards.md`.
-3. The project: run `bash "$ORCHARD/scripts/discover.sh" <repo root>`; then read every guide it lists and the profile's `guides`, `review_rules` and `pr_template` (`python3 -I "$ORCHARD/scripts/profile_check.py" get <repo root>/.orchard/profile.md <key>`). Project rules win over core when they disagree ([docs/boundaries.md](../docs/boundaries.md)); apply them, do not restate them.
+1. `$ORCHARD/references/code-standards.md`: the general review, the rules and the line review, the finding labels and the output format. The labels and the format there are the only ones used.
+2. The project: run `bash "$ORCHARD/scripts/discover.sh" <repo root>`; then read every guide and the pull-request template it lists, the profile's `guides` when it has the key, and `.orchard/review-rules.md`. Project rules win over core when they disagree ([scenario gate](../references/scenario-gate.md), section 2); apply them, do not restate them.
 
 You do not run the test suite or anything that changes state. You judge the evidence that exists (checks on the pull request, tests in the diff, an evidence file when the target is a run's working tree) and name what is missing.
 

@@ -89,6 +89,14 @@ REGISTER = """# Purchases: requirements register
 
 PLAN = """# Plan: LED-7 daily limit
 
+## Scenarios
+2 added, 1 removed.
+| Scenario | Before: the app today | After: what will be built |
+| --- | --- | --- |
+| Added: N1 the banner offers support | screenshot of the limit screen today | design frame D/210:31 |
+| Added: N2 the limit resets at midnight | LimitTests.testReset fails | LimitTests.testReset passes |
+| Removed: @TS_LED_005 the CSV export | screenshot of the export button | |
+
 ## 2. Requirements
 | # | Requirement | Source and version | Quote | Scenario, or reason for none |
 | --- | --- | --- | --- | --- |
@@ -116,7 +124,7 @@ PENDING_SUBTABLE = """
 
 COMPACT = """# Plan: refund sign
 Status: draft
-Workflow: bug-fix · Isolation: Standard · Base branch: main
+Workflow: bug-fix · Base branch: main
 
 ## In short
 A refund is added to the balance instead of subtracted.
@@ -141,7 +149,7 @@ def test_profile(root):
           root, 0, [r'^@TS_LED_\\d\{3\}$'])
     edit(root / 'README.md', '\nOne more line.\n')
     check('profile_check check: changed README.md -> exit 3 naming its keys', ['profile_check.py', 'check', str(profile)],
-          root, 3, [r'build: README\.md \(recorded [0-9a-f]{8}, now ', r'guides: README\.md'])
+          root, 3, [r'build: README\.md \(recorded [0-9a-f]{8}, now ', r'test\.unit: README\.md'])
     check('profile_check stamp: rehash every file source', ['profile_check.py', 'stamp', str(profile)],
           root, 0, [r'stamped \d+ file source'])
     check('profile_check check: after stamp -> exit 0', ['profile_check.py', 'check', str(profile)],
@@ -183,18 +191,24 @@ def test_profile_none(root, text):
 
 
 def test_profile_skill(root, text):
-    """A skill called alone stops only on the keys it reads (column "Read by" in templates/project-profile.md)."""
+    """Every caller gets the full check: there is no per-skill view of the profile."""
     nobuild = root / '.orchard' / 'profile-nobuild.md'
     nobuild.write_text(set_row(text, 'build', 'missing'), encoding='utf-8')
-    check('profile_check check --skill review: build missing, review does not read it -> exit 0', ['profile_check.py',
-          'check', str(nobuild), '--skill', 'review'], root, 0, ['checked for review', 'profile check: OK'])
-    check('profile_check check --skill run: build missing -> exit 2 naming it', ['profile_check.py', 'check',
-          str(nobuild), '--skill', 'run'], root, 2, [r'- build\s*$'])
-    check('profile_check check: build missing, full check -> exit 2', ['profile_check.py', 'check', str(nobuild)],
+    check('profile_check check: build missing -> exit 2 naming it', ['profile_check.py', 'check', str(nobuild)],
           root, 2, [r'- build\s*$'])
-    check('profile_check check --skill: a skill this skill set does not have -> exit 64', ['profile_check.py',
-          'check', str(nobuild), '--skill', 'nosuchskill'], root, 64, ['unknown skill'])
-    nobuild.unlink()
+    check('profile_check check --skill: the option is gone -> exit 64', ['profile_check.py', 'check', str(nobuild),
+          '--skill', 'review'], root, 64)
+    norank = root / '.orchard' / 'profile-norank.md'
+    norank.write_text('\n'.join(l for l in text.split('\n') if not l.startswith('| source_ranking |')),
+                      encoding='utf-8')
+    check('profile_check check: no source_ranking -> exit 0, it is optional', ['profile_check.py', 'check',
+          str(norank)], root, 0, ['profile check: OK'])
+    notracker = root / '.orchard' / 'profile-notracker.md'
+    notracker.write_text(set_row(text, 'tracker', 'missing'), encoding='utf-8')
+    check('profile_check check: tracker missing -> exit 2, it is required', ['profile_check.py', 'check',
+          str(notracker)], root, 2, [r'- tracker\s*$'])
+    for path in (nobuild, norank, notracker):
+        path.unlink()
 
 
 def test_profile_untracked(root, text):
@@ -287,11 +301,32 @@ def test_lock_and_gate(root):
           ['gate_check.py', '--coverage', str(plan)], root, 1,
           ['N1: basis names Design but no frame', 'TS_LED_004: no test', 'requirement R3: no scenario',
            'N2: in the scenario changes but in no requirement row'])
+    plan.write_text(PLAN.replace('design frame D/210:31 |', '<evidence> |').replace(
+        'screenshot of the export button', 'none'), encoding='utf-8')
+    check('gate_check --coverage: empty "after", bare "none" as "before" -> exit 1',
+          ['gate_check.py', '--coverage', str(plan)], root, 1,
+          ['scenarios row 1: no "after" evidence', 'scenarios row 3: no "before" evidence'])
+    plan.write_text(PLAN.replace('screenshot of the export button', 'none: the button is behind a flag'), encoding='utf-8')
+    check('gate_check --coverage: "none: <why>" as "before", a removed scenario with no "after" -> passes',
+          ['gate_check.py', '--coverage', str(plan)], root, 0, ['gate check: OK'])
+    plan.write_text(PLAN.split('## Scenarios')[0] + '## 2. Requirements' + PLAN.split('## 2. Requirements')[1],
+                    encoding='utf-8')
+    check('gate_check --coverage: no before/after table for the changed scenarios -> exit 1',
+          ['gate_check.py', '--coverage', str(plan)], root, 1,
+          ['2 scenarios added, changed or removed, but 0 rows with Before and After'])
 
     edit(root / feature, '\n  Scenario: A scenario nobody tagged\n    Given nothing\n')
     check('gate_check: a scenario without an id -> exit 1', ['gate_check.py', feature], root, 1, ['no id'])
     check('lock_check verify: edited feature file -> exit 1', ['lock_check.py', 'verify', snap], root, 1,
           [r'changed: docs/features/Purchases\.feature'])
+
+    moved = '.orchard/runs/lock-commit.json'
+    check('lock_check snapshot: keeps the commit', ['lock_check.py', 'snapshot', moved, 'Package.swift'], root, 0)
+    check('lock_check verify: same commit -> exit 0', ['lock_check.py', 'verify', moved], root, 0, ['lock holds'])
+    run(['git', '-c', 'user.name=selftest', '-c', 'user.email=selftest@localhost', '-c', 'commit.gpgsign=false',
+         'commit', '-q', '--no-verify', '--allow-empty', '-m', 'made during the run'], root, script=False)
+    check('lock_check verify: a commit made since the snapshot -> exit 1', ['lock_check.py', 'verify', moved], root, 1,
+          [r'commit: +moved from [0-9a-f]{8} to [0-9a-f]{8}'], absent=['changed:'])
 
 
 def test_evidence(root):
@@ -367,6 +402,33 @@ def test_evidence(root):
     os.rename(root / (test_file + '.gone'), root / test_file)
 
 
+def test_agents_map(root):
+    project, local = root / '.orchard' / 'agents.md', root / '.orchard' / 'agents.local.md'
+    kept = project.read_text(encoding='utf-8')
+    check('agents map: the project file names both tiers -> exit 0', ['agents_map.py', 'check'], root, 0,
+          [r'strong: claude-code, .* \(from \.orchard/agents\.md\)', 'personal file: none'])
+    project.write_text(re.sub(r'\| (strong|light) \| claude-code \| [^|]+\|', r'| \1 | claude-code | set in `.orchard/agents.local.md` |',
+                              kept), encoding='utf-8')
+    check('agents map: tiers that only point to the personal file -> exit 3, the session model',
+          ['agents_map.py', 'check'], root, 3, ["strong: not set: agents run on the session's model", 'light: not set'])
+    local.write_text((ORCHARD / 'templates' / 'agents.local.md').read_text(encoding='utf-8'), encoding='utf-8')
+    check('agents map: a personal file still holding placeholders sets nothing', ['agents_map.py', 'tier', 'strong'], root,
+          3, ['strong: not set'])
+    local.write_text('## Tiers\n\n| Tier | Agent tool | Model or setting |\n| --- | --- | --- |\n'
+                     '| strong | claude-code | big-model, high effort |\n', encoding='utf-8')
+    check('agents map: a personal row replaces the project row', ['agents_map.py', 'tier', 'strong'], root, 0,
+          [r'strong: claude-code, big-model, high effort \(from \.orchard/agents\.local\.md\)'])
+    check('agents map: the tier without a personal row stays not set -> exit 3', ['agents_map.py', 'check'], root, 3,
+          ['light: not set', 'personal file: .orchard/agents.local.md, not tracked'])
+    run(['git', 'add', '-f', '.orchard/agents.local.md'], root, script=False)
+    check('agents map: a personal file git tracks -> exit 1', ['agents_map.py', 'check'], root, 1, ['TRACKED by git'])
+    run(['git', 'rm', '-q', '--cached', '.orchard/agents.local.md'], root, script=False)
+    local.unlink()
+    project.write_text(kept, encoding='utf-8')
+    check('agents map: no agents map under the root -> exit 2', ['agents_map.py', 'check', '--root', str(root / 'Sources')],
+          root, 2, ['no agents map'])
+
+
 def test_skill_map():
     check('skill map: its data matches the skills, scripts, roles and references',
           [sys.executable, '-I', str(ORCHARD / 'site' / 'build_map.py'), '--check'], ORCHARD, 0, ['up to date'], script=False)
@@ -374,7 +436,7 @@ def test_skill_map():
 
 def test_plan_seal(work):
     plan = work / 'seal-plan.md'
-    plan.write_text('# Plan: seal\nStatus: draft\nWorkflow: bug-fix · Isolation: Standard · Base branch: main\n\n'
+    plan.write_text('# Plan: seal\nStatus: draft\nWorkflow: bug-fix · Base branch: main\n\n'
                     '## In short\nFix the refund.\n\n## 7. Work packages\n| 1 | store | Sources/a.swift |\n\n'
                     '## Result (written by run)\n| Scenario | Delivered |\n\n## Change note (written by update-docs)\n',
                     encoding='utf-8')
@@ -402,7 +464,7 @@ def test_plan_seal(work):
 def test_runlog(work):
     env = {'ORCHARD_RUNLOG': str(work / 'runlog.jsonl')}
     out = check('runlog start', ['runlog.py', 'start', '--workflow', 'feature-development', '--skill', 'run',
-                '--task', 'LED-7 daily limit', '--isolation', 'standard'], work, 0, [r'^\d{8}-\d{6}-[0-9a-f]{6}'], env)
+                '--task', 'LED-7 daily limit'], work, 0, [r'^\d{8}-\d{6}-[0-9a-f]{6}'], env)
     run_id = out.split()[0]
     for args in (['tier', '--role', 'implementer', '--round', '1', '--tier', 'light', '--tokens', '1200', '--seconds', '300'],
                  ['finding', '--note', 'concurrency: R-3'], ['send_back', '--note', 'banner copy wrong'],
@@ -419,7 +481,7 @@ def test_runlog(work):
     check('runlog event: --cause on another event -> exit 64', ['runlog.py', 'event', run_id, 'flaky', '--cause',
           'flaky'], work, 64, [], env)
     check('runlog report: one run -> no baseline yet', ['runlog.py', 'report'], work, 0,
-          ['failed loops by cause: plan_gap 1, executor 1', 'feature-development / standard', 'sent back 100%', 'tokens 2000', r'minutes 7\.0 \(from recorded seconds\)',
+          ['failed loops by cause: plan_gap 1, executor 1', r'## feature-development \(workflow\)', 'sent back 100%', 'tokens 2000', r'minutes 7\.0 \(from recorded seconds\)',
            'no baseline yet'], env)
     other = check('runlog start: second run', ['runlog.py', 'start', '--workflow', 'feature-development', '--skill',
                   'run', '--task', 'LED-8'], work, 0, [], env).split()[0]
@@ -431,14 +493,14 @@ def test_runlog(work):
           work, 0, [r'tokens not available \(1 of 2 runs report tokens\); minutes 4\.0 \(from recorded seconds\)'], env)
     for n in range(5):
         rid = check('runlog bug-fix run %d' % (n + 1), ['runlog.py', 'start', '--workflow', 'bug-fix', '--skill', 'run',
-                    '--task', 'bug %d' % n, '--isolation', 'shared'], work, 0, [], env).split()[0]
+                    '--task', 'bug %d' % n], work, 0, [], env).split()[0]
         if n == 0:
             run(['runlog.py', 'event', rid, 'ended_early', '--note', 'sources conflict'], work, env)
         if n == 4:
             run(['runlog.py', 'event', rid, 'seeded_missed', '--note', 'S1'], work, env)
         run(['runlog.py', 'finish', rid, '--outcome', 'ended_early' if n == 0 else 'green'], work, env)
     check('runlog report: five runs -> trend, seeded defects missed', ['runlog.py', 'report', '--since', '30d'], work, 0,
-          ['bug-fix / shared', r'minutes 0\.0 \(from start to finish\)', 'trend ended early %',
+          [r'## bug-fix \(workflow\)', r'minutes 0\.0 \(from start to finish\)', 'trend ended early %',
            'seeded defects missed 1'], env)
     check('runlog report --json', ['runlog.py', 'report', '--json', '--group', 'workflow'], work, 0,
           ['"bug-fix"', '"ended_early_pct"'], env)
@@ -529,7 +591,7 @@ def discover_fixture(work):
 
 
 VERDICT_PLAN = """# Plan: sample
-Workflow: feature-development · Isolation: Standard
+Workflow: feature-development
 
 ## 5. Scenario changes
 | Change | Scenario | Steps | Basis | Evidence | Kind | Oracle | Test |
@@ -657,6 +719,7 @@ def main():
         test_runlog(work)
         test_plan_seal(work)
         test_skill_map()
+        test_agents_map(root)
         test_leaks(work)
         test_adapters(root, work)
         test_verdict(root)

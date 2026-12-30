@@ -1,6 +1,6 @@
 # Role: documenter
 
-The documenter writes the records a person reads or keeps. At Shared and Standard the coordinator plays it; at Strict the report is written by a separate agent, the report writer ([report-writer.md](report-writer.md)).
+The documenter writes the records a person reads or keeps. The coordinator plays it.
 
 | Skill | When | Receives | May write | Returns |
 | --- | --- | --- | --- | --- |

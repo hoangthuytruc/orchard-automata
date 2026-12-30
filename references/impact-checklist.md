@@ -8,18 +8,16 @@ Walked by `plan` for every change that gets a full plan (a compact bug-fix plan 
 
 1. **Read the current behaviour first**, in the code of every area the change touches: screens, view models, use
    cases, repositories, endpoints, fixtures, and the tests that bind the area today. Each claim about current
-   behaviour carries `path:line`. Code shows what the app does today; it is never a requirement.
+   behaviour carries `path:line`.
 2. **Answer every perspective** below for the change; with several tickets, for each ticket and then across them.
-   Every perspective gets an answer. "None, because …" with the reason is a valid answer; a perspective left out
-   is not. No perspective is skipped in silence.
+   "None, because …" with the reason is a valid answer; a perspective left out is not.
 3. **Name the owner** of each impact: the app (this plan), the backend, product, design, another feature, QA or
    release. An impact owned outside this plan is an open question or a "Not covered" line in the plan, never work
    the plan takes on quietly.
 4. **Reconcile.** Every conflict the walk turns up (ticket against ticket, acceptance criteria against design,
    design against spec, requirement against current backend behaviour, requirement against another feature's rule)
-   is settled by `$ORCHARD/docs/boundaries.md`, "Conflicts": the agent settles it only when a written rule picks the
-   winner; otherwise both readings, their sources, the consequence of each and the owner go to the plan's open
-   questions, asked once with the rest.
+   is settled by `$ORCHARD/references/scenario-gate.md`, section 2; what no written decision settles goes to the
+   plan's open questions with both readings, their sources, the consequence of each and the owner.
 
 ## Callers
 
@@ -41,7 +39,7 @@ A compact plan does not walk the perspectives, but it still lists the callers of
 | Data and API | Which endpoints, request fields, response fields, enum values, error codes, paging, idempotency, caching? Which are new, changed, deprecated? Which fixture shapes must exist (happy, empty, edge, 4xx, 5xx, offline, slow)? |
 | Backend | What must the backend build or change, by when, in which environment first? Does an existing contract break for older app versions in the field? Feature flags or config keys? |
 | Persistence and migration | Stored data, keychain, user defaults, caches or offline queues that change shape; migration and rollback for people who update with old data. |
-| Other features | Which features share the touched types, endpoints, fixtures or strings? Which of their tests and scenarios could break? Shared components changed for one feature (`$ORCHARD/references/standards.md`, section 3). |
+| Other features | Which features share the touched types, endpoints, fixtures or strings? Which of their tests and scenarios could break? Shared components changed for one feature (`$ORCHARD/references/code-standards.md`, part C, section 7). |
 | Platform and permissions | Notifications, background work, extensions, deep links, universal links, entitlements, privacy prompts, App Store privacy declarations. |
 | Analytics | Events and properties added, changed or removed; dashboards that depend on them. |
 | Copy and localisation | New or changed strings and their keys, plurals, string length on small screens, translation timing. |
@@ -50,5 +48,4 @@ A compact plan does not walk the perspectives, but it still lists the callers of
 | Release | Target version, flag or remote-config rollout, minimum backend version, store review risk, what QA needs to check by hand. |
 
 An impact that touches stored data, sign-in, payments, concurrency or a shared contract is a reason to give its
-package the strong tier and to consider the Strict isolation level (`$ORCHARD/docs/workflow-model.md`, "Tiers" and
-"Isolation levels").
+package the strong tier (`$ORCHARD/docs/workflow-model.md`, "Tiers").

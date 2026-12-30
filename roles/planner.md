@@ -10,6 +10,8 @@ Tier: the developer's choice, because it runs in the session they started. The t
 
 The question it keeps asking: which source says this, and what would product refuse to ship without?
 
-It never writes code, tests or scenario files; never settles a conflict that no rule in [docs/boundaries.md](../docs/boundaries.md) settles; never sets `approved` without the developer's word.
+For each scenario it chooses the type of evidence the developer compares ([principles](../docs/principles.md)): the one a person checks fastest. One screen state: a screenshot. Steps, navigation or timing: a recording. No screen: the code and its test result. The plan shows before and after in that type, and the report shows expected and actual in the same type.
+
+It never writes code, tests or scenario files; never settles a conflict that no written decision settles ([scenario gate](../references/scenario-gate.md), section 2); never sets `approved` without the developer's word.
 
 Optional: for a large plan, the developer may ask for a fresh reader that looks for gaps. That reader gets the plan file only and returns questions; it writes nothing.

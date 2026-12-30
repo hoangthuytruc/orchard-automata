@@ -1,6 +1,6 @@
 # Plan: led-refund
 Status: @STATUS@
-Workflow: feature-development · Isolation: Standard · Base branch: main
+Workflow: feature-development · Base branch: main
 
 ## In short
 The balance will take refunds off instead of adding them, and asking for the latest purchase on an empty ledger

@@ -1,17 +1,19 @@
 # Plan: led-7
 Status: @STATUS@
-Workflow: feature-development · Isolation: Standard · Base branch: main
+Workflow: feature-development · Base branch: main
 
 ## In short
 Refunds now lower the balance, and when the server refuses a purchase because the daily limit is reached, the app
 shows the limit banner with the reset time. The app does not count purchases itself.
 
 ## Scenarios
-1 changed, 2 added, 1 removed. In plain words:
-- Changed: A refund is returned to the balance: it gains its automated test.
-- Added: The limit banner shows when the server refuses a purchase (required by spec v3 and the design's banner).
-- Added: A rejected offline purchase stays marked "Rejected" (required by spec v3).
-- Removed: The sixth purchase of the day is refused: the app must not count purchases itself.
+1 changed, 2 added, 1 removed.
+| Scenario | Before: the app today | After: what will be built |
+| --- | --- | --- |
+| Changed: A refund is returned to the balance: it gains its automated test | No test covers a refund | `testRefundReducesBalance` passes |
+| Added: The limit banner shows when the server refuses a purchase (required by spec v3 and the design's banner) | none: the app has no limit banner | The server's 409 DAILY_LIMIT answer shows the banner with the reset time; `testBannerShowsResetTimeOnDailyLimit` passes |
+| Added: A rejected offline purchase stays marked "Rejected" (required by spec v3) | none: no offline queue exists | `testRejectedPurchaseIsMarked` passes |
+| Removed: The sixth purchase of the day is refused: the app must not count purchases itself | none: the app never counted purchases; the scenario text is all there is | |
 Kept by team decision, for you to confirm: none.
 
 ---

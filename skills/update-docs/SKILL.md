@@ -1,6 +1,6 @@
 ---
 name: update-docs
-description: After the developer accepts a run, write the delivered scenario changes into the project's knowledge base (feature files and requirements register) in the project's own format, each with its basis, evidence and test; leave out what was not delivered; run the scenario check; show the diff. The only skill allowed to write the scenario files. Changes no code or tests, never commits. Use for "update the docs", "update the knowledge base", "write the scenarios into the feature file", "apply the approved scenarios", "update the register", "close the plan", or after "accept".
+description: After the developer accepts a run, write the delivered scenario changes into the project's knowledge base. Changes no code, never commits. Use for "update the docs", "apply the approved scenarios", "close the plan", or after "accept".
 argument-hint: "<plan file>"
 ---
 

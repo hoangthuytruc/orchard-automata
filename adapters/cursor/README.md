@@ -29,10 +29,9 @@ Roles and tiers come from the project's agents map (`.orchard/agents.md`, overri
 | Coordinator, planner, verifier, documenter | The chat the developer started |
 | Implementer | A new agent chat, or a background agent, per package, given only the brief from `references/run-flow.md` section 2, with the model the agents map names for the package's tier. Its final message is saved as the return |
 | Reviewer | A new agent chat with no history of the work, asked `Review <target> in the repository at <root>. Follow <skill set>/roles/reviewer.md.` Edits must be refused or reverted: the reviewer is read-only |
-| Report writer (Strict only) | A new agent chat with the brief from `roles/report-writer.md` |
 
 What is not known yet:
 
-- Whether a coordinator chat can start another agent and read its final message without a person copying it. If not, a run at Standard needs the developer to start each agent, which breaks "the run does not wait". Until a route is found, run implementers in the coordinator chat (the Shared level, logged as Shared) and start the reviewer, which is always separate, on another tool.
+- Whether a coordinator chat can start another agent and read its final message without a person copying it. If not, a run needs the developer to start each agent, which breaks "the run does not wait". Until a route is found, run implementers in the coordinator chat and start the reviewer, which is always separate, on another tool.
 - Whether a new chat can be held to read-only tools.
 - Whether token counts are reported. If not, every token field is `na`.

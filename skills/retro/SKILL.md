@@ -1,6 +1,6 @@
 ---
 name: retro
-description: Improve the skill set from its own run log - group signals that repeat across runs (ended early, review findings, first-try failures, flaky tests, send-backs, step-ups), name the cause of each group, propose the smallest change that removes it and where it lives (core, project profile or review rules, personal), prove a core change on the sample, and let the owner accept or reject each. Edits nothing before acceptance; never loosens a rule. Use for "retro", "what keeps going wrong", "improve the skills from the runs", "is verification getting cheaper", "run log report".
+description: Propose changes to the skill set from signals that repeat in its run log; the owner accepts or rejects each. Never loosens a rule. Use for "retro", "what keeps going wrong", "run log report".
 argument-hint: "[--since 30d] [--workflow <name>]"
 ---
 
@@ -29,7 +29,7 @@ Pattern-finder. Has this happened twice, and what is the smallest rule that remo
 ## Method
 
 1. **Open** as in [AGENTS.md](../../AGENTS.md#a-skill-called-alone), with `--skill retro --task "retro <since>"`.
-2. **Figures.** `python3 -I "$ORCHARD/scripts/runlog.py" report --since <30d> --group workflow,isolation`. Quote, per group: the share of runs that ended early, review findings per run, the share sent back at acceptance, minutes to verify a run; tokens and time per accepted task; seeded defects the reviewer missed on the sample. A group under five runs says "no baseline yet": give no trend for it. Findings per run is never read alone: fewer findings can mean better code or a weaker reviewer.
+2. **Figures.** `python3 -I "$ORCHARD/scripts/runlog.py" report --since <30d>`. Quote, per workflow: the share of runs that ended early, review findings per run, the share sent back at acceptance, minutes to verify a run; tokens and time per accepted task; seeded defects the reviewer missed on the sample. A group under five runs says "no baseline yet": give no trend for it. Findings per run is never read alone: fewer findings can mean better code or a weaker reviewer.
 3. **Collect.** Read the records for events of type `ended_early`, `loop_failed` (with its cause: this is the first split, since a plan gap, an executor failure and a test defect call for different changes), `finding`, `first_try_fail`, `flaky`, `send_back`, `step_up`, `question`, `wait`, with their notes and the task files they point to.
 4. **Group** by what repeats: the same rule cited, the same check failing first try, the same conflict ending runs, the same correction at acceptance. A group needs at least two runs; a single event is a note, set aside and listed as such.
 5. **Name the cause** of each group: a missing rule, an unclear rule, a missing check, a wrong profile value, a weak eval.

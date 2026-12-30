@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Write the test report a developer accepts or sends back from - one screen on top in plain words (verdict, what was built, what was not, how it was checked, what is needed from the developer), and below it one piece of evidence per scenario and design frame, findings with their final state, checks run on the final change, what did not run, and a draft pull-request body that carries the top part, the verdict and the pictures. Quotes the verdict a script computes; decides nothing. Use for "write the test report", "hand this over", "is it proven", "draft the PR body", or when the run reaches Ready.
+description: Write the test report a developer accepts or sends back from, with a draft pull-request body. Decides nothing. Use for "write the test report", "hand this over", "draft the PR body", or when the run reaches Ready.
 argument-hint: "<plan file>"
 ---
 
@@ -20,7 +20,7 @@ A report the developer must reconstruct gets rubber-stamped or redone. It rests 
 
 ## Stance
 
-Editor. What does the developer need on one screen to decide? Tier: light, recommended; a separate agent at the Strict level ([roles/report-writer.md](../../roles/report-writer.md)).
+Editor. What does the developer need on one screen to decide? Tier: light, recommended.
 
 ## General steps
 
@@ -28,7 +28,7 @@ Editor. What does the developer need on one screen to decide? Tier: light, recom
 
 ## Method
 
-1. **Open.** Alone: as in [AGENTS.md](../../AGENTS.md#a-skill-called-alone), with `--skill handoff`. In a run, the coordinator plays this role, or starts the report writer at Strict.
+1. **Open.** Alone: as in [AGENTS.md](../../AGENTS.md#a-skill-called-alone), with `--skill handoff`. In a run, the coordinator plays this role.
 2. **Is the evidence current?** `python3 -I "$ORCHARD/scripts/evidence.py" stale <evidence.jsonl>`. Every listed record is reported as "ran on an earlier version", not as a pass. The final change is `evidence.py state --root .`.
 3. **The verdict.** `python3 -I "$ORCHARD/scripts/verdict.py" <evidence.jsonl> <plan file> --reviews <the review files' folder, or the review file> --root .`, with `--ended-early "<both sides, quoted>"` when the run ended early. It prints `Ready to accept`, `Not ready` or `Blocked`, the reasons, and the gaps that do not change it (missing pictures). Its first line is the report's verdict and its reasons are quoted under it; the verdict is never written, softened or raised by hand. When the script cannot run, the verdict is `Not ready` with that reason.
 4. **Detail first**, from the template, in this order:
@@ -44,9 +44,9 @@ Editor. What does the developer need on one screen to decide? Tier: light, recom
    - **Bug fix.** The regression test failing before the fix (from `diagnosis.md`) and passing after it.
 5. **Top part last**, one screen, plain words, no paths, type names, test names or commands:
    - **Verdict**: the first line of `verdict.py`, with its reasons in plain words. Its gaps (a scenario with no picture) are named with the reason under "What was built".
-   - What was built, in the person's words; what was not; how it was checked, with numbers, not adjectives; what was not checked.
+   - What was built: each delivered scenario in the person's words, with expected (the plan's "After") beside actual; what was not; how it was checked, with numbers, not adjectives; what was not checked.
    - What I need from you: each NOTE, Low finding, NIT and open question, with a recommendation.
-6. **Draft pull-request body**, filled from the project's PR template when the profile's `pr_template` names one, else a short summary. It carries the report's top part (verdict with its reasons, what was built and not, how it was checked, what is needed from the reviewer) and links or embeds the visual evidence: each screenshot and recording, named by scenario. The plan, the report and the evidence files stay out of git: the body carries what a reviewer needs from them. No mention of an AI or a tool.
+6. **Draft pull-request body**, filled from the project's PR template when `discover.sh` lists one, else a short summary. It carries the report's top part (verdict with its reasons, what was built and not, how it was checked, what is needed from the reviewer) and links or embeds the visual evidence: each screenshot and recording, named by scenario. The plan, the report and the evidence files stay out of git: the body carries what a reviewer needs from them. No mention of an AI or a tool.
 7. **Close.** Alone: `runlog.py finish RUN_ID --outcome delivered`. Give the report path and the verdict. Screenshots and the report go to the developer as soon as they exist, without being asked.
 
 ## Rule that always holds
@@ -55,6 +55,6 @@ Every claim links to evidence from the final change; the decision stays with the
 
 ## Gotchas
 
-- **Every claim links real evidence** ([what counts](../../docs/principles.md#what-counts-as-evidence)): its test record, and where they exist its screenshot or recording, network log and code reference. Scenario text and test names alone are not evidence. A scenario with no evidence at all is not delivered. A missing picture is listed as a gap with its reason; it does not change the verdict by itself, and the developer decides whether the other evidence is enough.
+- **Every claim links real evidence** ([what counts](../../references/test-strategy.md), section 10): its test record, and where they exist its screenshot or recording, network log and code reference. Scenario text and test names alone are not evidence. A scenario with no evidence at all is not delivered. A missing picture is listed as a gap with its reason; it does not change the verdict by itself, and the developer decides whether the other evidence is enough.
 - **Each finding is listed with its final state only.** Time and tokens go to the run log, not the report.
 - **Never quote tokens, credentials or personal data** from a real-backend check; quote shapes and status codes.

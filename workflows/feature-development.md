@@ -10,9 +10,7 @@ A request for new or changed behaviour, with its sources: a ticket, a spec, a de
 - The project profile `.orchard/profile.md`: knowledge base, plan and report folders, locked globs, commands (`build`, `test.unit`, `test.behaviour`, `test.visual`, `test.integration`, `lint`, `pr_check`), base branch, source ranking, design source, real-backend rules. Platform values (workspace, scheme, destination) are profile keys.
 - The agents map (`.orchard/agents.md`, overridden by `.orchard/agents.local.md`).
 
-## Roles and isolation
-
-- Default isolation: Standard.
+## Roles
 
 | State | Role | Tier | Skill |
 | --- | --- | --- | --- |
@@ -20,7 +18,7 @@ A request for new or changed behaviour, with its sources: a ticket, a spec, a de
 | Implement | Implementer, one per package | Set per package by the plan | `implement` |
 | Verify | Verifier (coordinator, scripts) | Light | `verify` |
 | Review | Reviewer, separate agent | Strong for the full review; light for a review of fixes | `review` |
-| Ready | Documenter (coordinator; separate at Strict) | Light | `handoff` |
+| Ready | Documenter (coordinator) | Light | `handoff` |
 | After acceptance | Documenter | Light | `update-docs` |
 | Whole run | Coordinator | Light | `run` |
 
@@ -48,17 +46,16 @@ A request for new or changed behaviour, with its sources: a ticket, a spec, a de
 - `Review → Plan` when a finding shows the plan is wrong; this ends the run early for the developer.
 - `Review → Ready` when no blocking finding is open and the once-per-run checks passed after the last edit, or three rounds are used (verdict `blocked` if a required check still fails).
 
-## Decision points
+## Gates
 
-| When | Person decides | Shown |
+| When | The developer decides | Shown |
 | --- | --- | --- |
-| Before | Approves the plan, including base branch | Plan file: one screen on top, open questions together |
-| After | Accepts or sends back | Test report |
-| After acceptance | Reviews the knowledge-base diff; commits | `update-docs` diff and gate-check result; draft pull-request body |
+| Before | Approves the plan, including base branch | Plan file: one screen on top, before and after for each scenario, open questions together |
+| After | Accepts or sends back | Test report: expected and actual for each scenario |
 
 ## Ends early when
 
-- Sources conflict and no rule in `docs/boundaries.md` settles it.
+- Sources conflict and no written decision settles it (`references/scenario-gate.md`, section 2).
 - A locked file would have to change, or a package needs a file it does not own.
 - The plan is wrong for what the code allows.
 - A required profile key is missing, or a confirmed profile value changed.
@@ -73,4 +70,4 @@ A request for new or changed behaviour, with its sources: a ticket, a spec, a de
 ## Handoffs
 
 - Commit, push, pull request, merge and release belong to the developer, with the draft pull-request body from `handoff`.
-- `update-docs` runs only after the developer says "accept".
+- `update-docs` runs only after the developer says "accept"; the developer reviews its knowledge-base diff and gate-check result before committing.

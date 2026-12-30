@@ -1,25 +1,28 @@
-# iOS review checklist
+# iOS code standards and review
 
-Used by the reviewer role (`$ORCHARD/roles/reviewer.md`), by the `review` skill and by the review rounds of a run
-(`$ORCHARD/references/run-flow.md`). Each line is a question with the cheapest way to answer it. A mechanical hit
-is a candidate; a finding needs the breaking input, state or ordering, or the missing evidence, plus a concrete fix.
+The bar every skill holds code to, and how a change is judged against it. Used by `implement`, `test` and `debt`
+(the rules of part C), and by the reviewer role, the `review` skill and the review rounds of a run (all of it). How
+a change is proved is in `$ORCHARD/references/test-strategy.md`.
 
-This file is the only home of the finding labels (part D) and the review output (part E). The bar the code is held
-to is `$ORCHARD/references/standards.md`; this file asks whether the change meets it. The project's review rules
-(profile key `review_rules`) and guides (profile key `guides`) win over both.
+The project's guides and its review rules (`.orchard/review-rules.md`) win over anything here
+(`$ORCHARD/references/scenario-gate.md`, section 2); say so in the report when you deviate from this file because of
+them. This file is the only home of the finding labels (part D) and the review output (part E).
 
-Contents: A General review · B Mechanical scan · C Line review (sections 1–11) · D Labels · E Output
+Contents: A General review · B Mechanical scan · C Topics (sections 1–12) · D Labels · E Output
 
 Some rules here are adapted from an MIT-licensed review skill; see `$ORCHARD/THIRD_PARTY_NOTICES.md`.
 
-## How the parts are used
+## How a review uses the parts
+
+In a review each line is a question with the cheapest way to answer it. A mechanical hit is a candidate; a finding
+needs the breaking input, state or ordering, or the missing evidence, plus a concrete fix.
 
 1. **Context first.** Read the plan when there is one, the change's description and linked ticket, the size of the
    diff, the evidence that exists for it (CI checks, a verify evidence file), and the project's guides and review
    rules. Know what the change is for before reading a line.
 2. **General review** (part A) on the change as a whole, before any line.
 3. **Mechanical scan** (part B) for candidates.
-4. **Line review** (part C) of every changed file in full, plus the types it depends on.
+4. **Line review** (part C, "Look for") of every changed file in full, plus the types it depends on.
 5. **Counterexamples.** List the assumptions that make the change look right and try to break each with a concrete
    input, state or ordering: nil, empty, duplicate, stale async result, cancellation, second tap, month boundary,
    time zone, concurrent writer. Keep only what holds up against the intended contract.
@@ -54,13 +57,11 @@ plain words, never forced onto one line.
   type past about 200, more than three parameters, nesting deeper than three levels.
 
 **How it fits the codebase**
-- Dependency direction: domain imports no UI or infrastructure framework; features depend on protocols, not on
-  concrete infrastructure; composition happens in the root. No cycle between modules. A call to an external
+- Dependency direction, composition and state ownership as part C, section 6 says. A call to an external
   service goes through a protocol that a test can replace.
 - Layer leaks: a persistence, transport or server format type returned across a boundary; a view formatting a
   server value; a use case knowing a screen; a screen calling a repository or the network directly.
-- One owner per state; no duplicated source of truth; derived data is computed, not stored. No global mutable
-  state shared between modules.
+- No global mutable state shared between modules.
 - Coupling and cohesion: does a change here force a change in an unrelated module? Do the things in one type
   change together and work on the same data? Watch for a whole model passed where one field is used, a boolean
   flag that switches what a function does, and code that reaches into another type's internals.
@@ -141,10 +142,13 @@ Add the project smells listed in its review rules.
 - `default:` in a `switch` over an app enum
 - `XCTSkip`, `.disabled`, `withKnownIssue` without a reference
 
-## C. Line review
+## C. Topics
+
+Each topic gives the rules, then what to look for in a change. A rule is not repeated as a question.
 
 ### 1. Correctness
 
+**Look for**
 - Every new branch has an input that reaches it and a test that proves it. Boundaries: empty, nil, zero, max, one
   element, duplicates, unsorted input, off by one at either end, month or day boundaries, time zones.
 - Optionals: what happens when each new `?` is nil? A default from `??` must be a value the product wants, not a
@@ -158,118 +162,175 @@ Add the project smells listed in its review rules.
 
 ### 2. Error handling
 
-- Every thrown error reaches the user or a log as a typed, handled case. No `try?` or empty `catch` on a path
-  that matters; no catch-and-rethrow that adds nothing. Catch only to add context or to recover.
+**Rules**
+- Errors are typed enums, mapped at a clear boundary; no `NSError` domain leaks into a feature. Typed throws only
+  for a closed set of errors; plain `throws` for an interface whose errors may grow; `Result` only where an outcome
+  is stored or passed later.
+- `fatalError` and `precondition` only for programmer-error invariants, never for data or network states.
+
+**Look for**
+- Every thrown error reaches the user or a log as a handled case. No `try?` or empty `catch` on a path that
+  matters; no catch-and-rethrow that adds nothing. Catch only to add context or to recover.
 - An error is handled once: not logged, wrapped and rethrown at every layer. The layer that decides handles it.
 - Error types say what went wrong in the domain's terms and carry the context a reader needs (the operation and
-  the key values, never a secret). A transport or storage error is mapped at the module boundary and does not reach
-  a view as is; when wrapped, the underlying error is kept.
+  the key values, never a secret). A transport or storage error does not reach a view as is; when wrapped, the
+  underlying error is kept.
 - Errors are not used for ordinary control flow. Results that matter are not discarded.
-- Typed throws only for a closed set of errors; `Result` only where an outcome is stored or passed later.
 - Preconditions are checked before the work starts, so a failure cannot leave it half done.
 - A failure leaves state consistent: no half-written store, no spinner left on, no flag set before the work
   succeeded.
 - What the person sees on failure names the problem in their words and exposes no internals (no stack, no server
   body, no query).
 
-### 3. Concurrency (Swift 6 lens)
+### 3. Language and concurrency
 
+**Rules**
+- Target Swift 6 language mode with strict concurrency. In a project still on Swift 5 mode, write new code that
+  would compile under Swift 6: every type crossing an isolation boundary is `Sendable`, UI state is `@MainActor`,
+  shared mutable state lives in an `actor` or behind `@MainActor`.
+- Structured concurrency first: `async let`, `TaskGroup`, cancellation checked in loops and before expensive work.
+  No new `DispatchQueue`, `DispatchGroup`, semaphore, or completion-handler API when an async form exists. Wrap a
+  legacy callback once with `withCheckedThrowingContinuation` and resume exactly once.
+- `@unchecked Sendable`, `nonisolated(unsafe)`, `Task.detached` and `MainActor.assumeIsolated` are exceptions that
+  need a stated reason at the use site (follow the project's comment policy for how). `@unchecked Sendable` also
+  needs a lock or queue that guards every access to its mutable state.
+- No `!` force unwrap, `try!`, `as!` or implicitly unwrapped optional in production code.
+
+**Look for**
 - Mutable state shared across tasks or queues without an actor or `@MainActor`: `DispatchQueue`, `static var`,
   `var` on a non-actor class used from async code.
-- Isolation of each new type is explicit and correct: UI-facing state on `@MainActor`; `Sendable` conformance of
-  anything crossing a boundary, without `@unchecked` or `nonisolated(unsafe)` unless justified; an `@unchecked
-  Sendable` type guards every access to its state with one lock.
 - Tasks have an owner: a `Task {}` is stored and cancelled with it, or it is a `.task` tied to a view. No
-  fire-and-forget work that outlives its screen. Parallel work uses `async let` or a task group, not loose tasks.
+  fire-and-forget work that outlives its screen.
 - Independent awaits that run one after another where `async let` would run them together.
 - A task group over a large input limits how many children run at once. A fast producer feeding an `AsyncStream`
   has a buffering policy.
 - No blocking call inside async code: a semaphore wait, synchronous file or network I/O, a lock held across an
   `await`.
-- Cancellation is checked in loops and before writes, and reaches every child. Long work can be cancelled or
-  times out. Continuations resume exactly once on every path.
+- Cancellation reaches every child and is checked before writes. Long work can be cancelled or times out.
 - Stale results: a slower earlier request overwriting a newer one (guard with task identity or cancellation).
 - Reentrancy: an actor method awaiting mid-way while state changes underneath.
 - Locks: taken in one consistent order, never nested without reason, held as briefly as possible.
 
 ### 4. Memory and lifecycle
 
-- A closure stored by a longer-lived object captures `[weak self]`, or the ownership is explained. `unowned`
-  only where the lifetime is proven: a callback that can fire after the owner is gone crashes with `unowned`.
+**Rules**
+- No retain cycles: closures stored by a longer-lived object capture `[weak self]`; tasks are cancelled with their
+  owner; observations, timers and subscriptions are removed.
+
+**Look for**
+- `unowned` only where the lifetime is proven: a callback that can fire after the owner is gone crashes with
+  `unowned`.
 - Delegates are `weak`, and their protocols are bound to `AnyObject`.
-- Observers, notification tokens, timers and `AnyCancellable`s are stored and removed; file handles and streams are
-  closed (`defer`).
+- Notification tokens and `AnyCancellable`s are stored; file handles and streams are closed (`defer`).
 - Large data (images, decoded payloads) is not held on the main actor longer than needed.
 
 ### 5. Types and API design
 
-- Value or reference is a choice: a struct by default; a class for identity or shared mutable state, `final`
-  unless designed for subclassing. A reference type inside a struct breaks value semantics without saying so.
+**Rules**
+- Prefer value types; `final class` when identity or reference semantics are required.
+- Access control is the narrowest that compiles; `public` only across module boundaries and documented;
+  `private(set)` to expose state read-only.
+- Swift API Design Guidelines: clarity at the point of use, argument labels that read as a phrase, `-ed`/`-ing`
+  for nonmutating pairs (`sorted()` returns, `sort()` mutates), no needless words, booleans read as assertions
+  (`isEmpty`, `hasChanges`), protocols named by capability.
+- Public surface is documented with `///` where the project documents APIs; otherwise names carry the meaning.
+
+**Look for**
+- A reference type inside a struct breaks value semantics without saying so.
 - `some` over `any` where one concrete type flows through; a generic constraint over an existential in a hot path;
   `any` only for truly mixed values.
-- Names read as phrases at the call site (Swift API Design Guidelines); a method name tells whether it mutates
-  (`sort()` against `sorted()`); booleans read as assertions; no needless words; no abbreviations the codebase
-  does not use.
-- Access control is the narrowest that compiles; `public` and `open` are intentional; `private(set)` exposes state
-  read-only.
+- No abbreviations the codebase does not use.
 - Comments follow the project's policy; no narrative comments, no commented-out code, no TODO without an owner or
   ticket where the project requires one.
 
-### 6. SwiftUI and UIKit
+### 6. Architecture
 
-**Async work and lifecycle**
+**Rules**
+- Dependency rule: UI depends on domain, infrastructure depends on domain, domain depends on nothing (no UIKit,
+  SwiftUI, URLSession, persistence framework). Every crossing goes through a protocol owned by the consumer side.
+  No dependency cycle between modules.
+- One owner per piece of state; derived state is computed, never duplicated. Side effects (network, persistence,
+  clock, randomness, identifiers, OS services) are injected and happen at the boundary, never inside a reducer or
+  a view body.
+- Choose the smallest pattern that makes state ownership, dependencies, side effects and tests explicit; escalate
+  (MVVM, MVI or reducer, TCA, Clean) only for observed pressure. Consistency with the codebase beats textbook
+  purity: match the existing pattern unless the approved plan changes it, with its reason.
+- Composition happens in one place (composition root, app assembly). No service locator or singleton for mutable
+  state; `static let shared` is allowed only for stateless, `Sendable` utilities.
+- Navigation has one owner per flow (coordinator, router, `NavigationPath` owner); views request navigation, they do
+  not build destinations from other features.
+- Feature code is grouped by feature, shared code by responsibility; a shared folder gaining a feature-specific type
+  is a smell. Configuration and environment values live in one place, never hard-coded across features.
+
+**Look for:** the questions of part A, "How it is built" and "How it fits the codebase".
+
+### 7. SwiftUI and UIKit
+
+**Rules**
+- A view is a function of state. Views hold layout and presentation only; formatting and business rules live in
+  display models or domain types. Prefer `@Observable` over `ObservableObject` where the deployment target allows.
+- Every interactive control has a stable accessibility identifier (constants, not literals) and a meaningful
+  accessibility label; Dynamic Type works at the largest accessibility sizes; colour is never the only signal.
+- Previews exist for every state of a screen or component (loading, empty, error, populated, long text, right to
+  left where relevant).
+- No work in `body` beyond cheap derivation; expensive computation is memoised in the model.
+- Mind type-checker and runtime pitfalls the project documents (for example computed `some View` properties).
+- UIKit bridging through `UIViewRepresentable` with a coordinator; no reaching into the hosting controller.
+- A picture in the design is one image in the app: export the frame the person sees, at its own bounds, and show
+  it. Never ship a larger source to crop, offset or patch in code. Code draws only what changes at run time (text,
+  state, data, theme). Hand-tuned offsets or patches around an image mean the wrong thing was exported.
+- Whether a screen matches its design is shown by evidence, not by a visual test
+  (`$ORCHARD/references/test-strategy.md`, section 6).
+- Every question to the owner about how a screen looks or what it says carries the pinned design frame and the app
+  render of that state, both as pictures, plus the case in one line (OS, state, action).
+- Before editing a shared UI component, list every other screen that uses it and say what the change does there.
+  Then decide: change it directly when every caller is in scope, or extend it with an option whose default keeps
+  the other screens unchanged.
+
+**Look for**
 - Async work starts in `.task`, never in `.onAppear { Task { await … } }`: SwiftUI cancels a `.task` when the view
   disappears; a loose `Task` keeps running and leaks.
 - Work that reruns when a value changes (a search text, a selected id) uses `.task(id:)`, not `.onAppear` plus
   `.onChange` wired by hand.
-- `.onAppear` holds only light synchronous work: an analytics event, a simple animation, focusing a field. Nothing
-  that blocks the main thread.
-
-**State and view model ownership**
+- `.onAppear` holds only light synchronous work: an analytics event, a simple animation, focusing a field.
 - `@State` for a value the view owns; `@StateObject` for a model the view creates; `@ObservedObject` for a model
   owned elsewhere and passed in (or an `@Observable` type taken directly when the project targets iOS 17 or later);
   `@Binding` for a parent's value the child edits.
 - `@ObservedObject var vm = MyViewModel()` is always a finding: the model is rebuilt when the view redraws, and its
   state is lost.
-
-**Re-renders**
 - `@State` lives in the smallest view that needs it. State that serves one small component, kept high in a large
   parent, redraws the whole parent: move it into its own subview.
-- `@Published` only on properties that drive the UI. Raw data and internal bookkeeping stay plain properties, so
-  a change to them redraws nothing.
+- `@Published` only on properties that drive the UI. Raw data and internal bookkeeping stay plain properties.
 - A subview receives only the values it shows, not a whole model or a large struct: otherwise it redraws when an
   unrelated field changes.
 - View identity is stable: `ForEach` over a stable id, no `id:` on an index or a value that changes; no `if` that
   rebuilds a subtree where a modifier would do. `.id(…)` only to reset a view's state on purpose.
-- No heavy work, formatting or allocation in `body`.
+- No API call or server format in a view.
+- A view struct past about 200 lines is split into smaller dedicated `struct` views.
+- Dynamic Type and VoiceOver are not broken: fixed frames on text, images without labels.
 
-**Separation and size**
-- A view renders and forwards the person's actions to its view model or router. No data manipulation, API call,
-  business rule or server format in the view or its `body`.
-- A view struct past about 200 lines is split into smaller dedicated `struct` views. Computed view properties
-  (`var section: some View`) only where the project allows them; some projects forbid them.
-- Navigation goes through the flow's owner.
+### 8. Performance and reliability
 
-**Accessibility and previews**
-- Every new interactive control has an accessibility identifier from the project's constants and a label; Dynamic
-  Type and VoiceOver are not broken (fixed frames on text, images without labels, colour-only state).
-- Previews exist for the new states. Project-specific pitfalls are avoided.
+**Rules**
+- Nothing blocking on the main thread: I/O, decoding, image work and heavy computation run off `@MainActor`.
+- Launch, hang and memory regressions are measured, not guessed (Instruments, MetricKit, XCTest metrics) before and
+  after a change that touches them, or the change says "not measured".
+- Background work uses the system schedulers (`BGTaskScheduler`, background `URLSession`) with expiration handled.
+- Lists that can grow are paged and shown in lazy containers.
 
-### 7. Collections and performance
-
+**Look for**
 - No membership test or lookup in a loop over an array where a `Set` or `Dictionary` fits; no nested loop over two
   growing collections; no sort or filter repeated per row.
 - No whole collection or file read to use one element; filtering is pushed down to the store or the request
   where it can be; `lazy` for a chain over a large sequence that is cut short.
 - `compactMap` over `map` then unwrap; `reduce(into:)` when building a collection; `Dictionary(grouping:)` for
   grouping.
-- No blocking I/O, decoding or image work on the main actor; no request per item in a loop; lists use lazy
-  containers; list requests are paged and fetch only the fields they show.
+- No request per item in a loop; list requests fetch only the fields they show.
 - A cache has a bound and an invalidation rule.
-- Changes to launch, scrolling or memory-heavy paths come with a measurement or an explicit "not measured".
 
-### 8. Code quality
+### 9. Code quality
 
+**Look for**
 - Reuse: does a helper, extension or component for this already exist? Search the whole repository, adjacent files
   and shared modules, not the diff.
 - Near-duplicates: two blocks that differ by a field name, a string or a constant. One shared function with a
@@ -279,54 +340,66 @@ Add the project smells listed in its review rules.
 - Stringly-typed code: a raw string or number where the codebase has an enum or a constant; event names, status
   values or keys scattered across files; string comparisons that silently depend on case.
 - Nesting: an `if` past two levels or a chained ternary; use `guard`, early exits, a `switch` or a lookup table.
-- Redundant state: a stored property that could be derived, or a cache with no invalidation; an observer that a
-  direct call would replace.
+- Redundant state: a stored property that could be derived; an observer that a direct call would replace.
 - No-op work: a timer, observer or poll that writes or publishes when nothing changed; set a value only when it
   differs.
 - Dead weight: unused code kept "for later", a flag nobody reads.
 
-### 9. Security and privacy
+### 10. Security and privacy
 
-- No secret or token in `UserDefaults`, a plist, source, configuration or a log. Keychain or the project's secure
-  store, with an accessibility class that fits.
-- Inputs from the network, deep links, the pasteboard, files or a web view bridge are validated; URLs are built
-  with `URLComponents`, not string concatenation. Paths from outside are not joined into file paths unchecked.
+**Rules**
+- Secrets, tokens and credentials live in the Keychain (or the project's secure store), never in `UserDefaults`,
+  plists, source or logs. No secrets in the repository; sample values only in example files.
+- App Transport Security stays on; certificate handling is explicit. Inputs from the network, deep links, the
+  pasteboard, files or a web view bridge are validated before use.
+- Cryptography uses the platform (CryptoKit, Security framework); no hand-written algorithm. Tokens and nonces come
+  from a secure random source, never from a seeded or test generator.
+- Stored personal data uses file protection that matches its sensitivity, and is removed when the person signs out
+  or deletes it.
+- `PrivacyInfo.xcprivacy` declares required-reason APIs and collected data truthfully; logs redact personal data
+  (`privacy: .private`); tests and fixtures contain no real personal data.
+
+**Look for**
+- A Keychain item has an accessibility class that fits.
+- URLs are built with `URLComponents`, not string concatenation. Paths from outside are not joined into file paths
+  unchecked.
 - A check in the app (a role, an owner, a hidden button) is a convenience; the server must also enforce it. The app
   never relies on an id being hard to guess.
-- Cryptography from the platform only; tokens and nonces from a secure random source.
-- Personal data at rest uses fitting file protection and is removed on sign-out; data in transit uses HTTPS with
-  App Transport Security on.
-- Logs redact personal data and never log tokens; log lines built from outside input cannot fake another line;
-  analytics events contain no personal data; the privacy manifest is updated for new required-reason APIs or data
-  collection.
+- Log lines built from outside input cannot fake another line; analytics events contain no personal data.
 - A new dependency comes from a trusted source, is pinned in the resolved file, and has no known vulnerability.
 
-### 10. Tests as evidence
+### 11. Tests
 
-- Each changed contract has a test at the cheapest kind that can observe it (`$ORCHARD/references/test-strategy.md`):
-  initial state, trigger, transition, side effect, outcome. A test named after the feature is not a test of the
-  branch.
-- Tests assert behaviour, not implementation details: a refactor that keeps the behaviour keeps the test green.
+**Rules.** The testing rules have one home, `$ORCHARD/references/test-strategy.md`. Two hold for every line of code:
+- Every behaviour change ships its tests in the same change, written first and seen to fail for the right reason.
+- Never weaken a check to get green: no lowered threshold, loosened assertion, skipped, disabled or deleted test,
+  lint rule suppressed in the code, or file taken out of a check's reach. An expectation changes only when its
+  source changed, and the change says which (test strategy, section 17).
+
+**Look for**
+- Each changed contract has a test at the cheapest kind that can observe it: initial state, trigger, transition,
+  side effect, outcome. A test named after the feature is not a test of the branch.
 - Does each expected value come from a source that outranks the code, and does no test assert a tuned value
-  (`$ORCHARD/references/test-strategy.md`, section 16)?
+  (test strategy, section 16)?
 - Is the set finished and no more: each case catches a failure the others miss; the existing test was extended
   before a new one was added; every changed or removed expectation names its reason; no expectation is left for a
   behaviour the change removed (section 17)? A finding on a test carries the evidence that section lists.
-- Tests are deterministic: injected time, ids and randomness; no sleeps, retries, raised timeouts or `.serialized`
-  without a reason; no shared static state. Async tests await a value or a state, never a delay.
+- Are the tests deterministic, with honest test doubles, and written as sections 11 to 13 say?
 - Negative and boundary cases exist for the new branches; an error-path test asserts the specific error; a bug fix
   carries a regression test that fails without the fix.
-- Test doubles fail on unexpected calls; no test reaches a live service; fixtures contain no real data; setup is
-  small enough to read.
-- UI tests use identifiers, not text; they wait on state, not time.
-- Nothing was skipped, disabled, deleted or lowered (coverage threshold, precision) to make a run pass.
 
-### 11. Hygiene
+### 12. Delivery hygiene
 
-- A draft pull-request body follows the project's template (profile key `pr_template`); "not verified" items are
-  named.
+**Rules**
+- Lint is clean with the project's configuration (profile key `lint`); no rule disabled inline without a stated
+  reason.
+- The smallest change: every changed line traces to a work package or a scenario of the approved plan or, for a
+  skill called alone, to the task as the developer stated it. Unrelated cleanups are reported, not done.
+- A draft pull-request body follows the project's template. Never attribute code to an
+  AI or a tool in any text a skill produces.
+
+**Look for**
 - No generated files, secrets, personal data, or report or build artefacts in the change.
-- Lint passes with the project config; no inline rule disable without a stated reason.
 
 ## D. Labels
 
@@ -345,9 +418,7 @@ Every inline finding carries a type and a severity. A Blocker or a Risk is High 
 | Low | A small defect with little effect on the person using the app. | No |
 | NIT | Style or naming. | No |
 
-**What blocks:** a Blocker or a Risk, whatever its severity, and anything at High or Medium. A NOTE never blocks;
-its severity, when it has one, is Low or NIT. In a run, what blocks opens a fix round; what does not block goes to the developer in the test report,
-who decides at acceptance. General comments carry no label; when one of them must block, it is also written as an
+**What blocks:** a Blocker or a Risk, whatever its severity, and anything at High or Medium. General comments carry no label; when one of them must block, it is also written as an
 inline finding on the line that shows it.
 
 A security hole a person could exploit is a Blocker; one that needs unusual conditions is a Risk.

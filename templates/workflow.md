@@ -1,6 +1,6 @@
 # Workflow: <name>
 
-<!-- Copy into .orchard/workflows/ of a project and edit. Fields follow docs/workflow-model.md. Never name a tool or a model: name a role and a tier. -->
+<!-- Copy into .orchard/workflows/ of a project and edit. Every heading is required (docs/workflow-model.md). Never name a tool or a model: name a role and a tier. -->
 
 ## Trigger
 
@@ -8,11 +8,9 @@
 
 ## Inputs
 
-- <Required context, with the profile keys it reads, e.g. `test.unit`, `scheme`, `destination`>
+- <The task and the profile keys it reads, e.g. `test.unit`, `base_branch`. Platform values are profile keys, never written here>
 
-## Roles and isolation
-
-- Default isolation: <Shared | Standard | Strict>. A plan may raise it, or lower it to Shared for a change in one or two files, with a one-line reason; never below a separate reviewer.
+## Roles
 
 | State | Role | Tier | Skill |
 | --- | --- | --- | --- |
@@ -30,11 +28,12 @@
 
 - `<From> → <To>` when <observable condition>.
 
-## Decision points
+## Gates
 
-| When | Person decides | Shown |
+| When | The developer decides | Shown |
 | --- | --- | --- |
-| <Before / after> | <Decision> | <Evidence> |
+| Before | <What is approved before any code> | <The plan: before and after for each scenario> |
+| After | <Accepts or sends back> | <The report: expected and actual for each scenario> |
 
 ## Ends early when
 
@@ -42,7 +41,7 @@
 
 ## Recovery
 
-- <Failure or missing input> → <state and next action>.
+- <Failure, missing input or interruption> → <state and next action>.
 
 ## Handoffs
 

@@ -2,7 +2,7 @@
 window.ORCHARD_MAP = {
  "nodes": {
   "adopt": {
-   "detail": "Set a project up for the Orchard skill set by drafting its project profile from repository discovery, each value with the file it was found in and that file's hash, or marked missing; the developer confirms it. Also re-discovers only the values whose source file changed.",
+   "detail": "Draft the project profile from repository discovery for the developer to confirm, or re-discover the values whose source file changed. Use for \"adopt orchard\", \"set up the skill set here\", \"the profile check failed\", or when a project has no .orchard/profile.md.",
    "facts": [
     [
      "You type",
@@ -10,7 +10,7 @@ window.ORCHARD_MAP = {
     ],
     [
      "Writes",
-     ".orchard/profile.md as a draft; with --recheck, only the values whose source changed"
+     ".orchard/profile.md as a draft; with --recheck, only the values whose source changed. When absent: .orchard/agents.md, and the personal .orchard/agents.local.md, which it keeps out of git"
     ],
     [
      "Never",
@@ -33,7 +33,7 @@ window.ORCHARD_MAP = {
    "view": "skill-adopt"
   },
   "debt": {
-   "detail": "Inventory, score and rank technical debt in an iOS or Swift codebase or one module - hotspots by churn and complexity, crash risk, Swift concurrency debt, deprecated APIs, dead code, test gaps, duplication, dependency and documentation drift - into a ranked report with evidence, impact times likelihood over effort, and a first step per item. Fixes nothing.",
+   "detail": "Rank the technical debt in an iOS or Swift codebase or one module, with evidence and a first step per item. Fixes nothing. Use for \"tech debt\", \"code health\", \"hotspots\", \"dead code\", \"what should we clean up\".",
    "facts": [
     [
      "You type",
@@ -64,7 +64,7 @@ window.ORCHARD_MAP = {
    "view": "skill-debt"
   },
   "debug": {
-   "detail": "Find why something fails in an iOS or Swift codebase - reproduce it on demand, reduce it to the smallest case, test one hypothesis at a time, confirm the cause by turning it on and off, and leave one regression test that fails because of the cause. Never fixes.",
+   "detail": "Find why something fails in an iOS or Swift codebase and leave one failing regression test. Never fixes. Use for \"why does this crash\", \"debug this\", \"this fails sometimes\", or as the first step of a bug fix.",
    "facts": [
     [
      "You type",
@@ -171,7 +171,7 @@ window.ORCHARD_MAP = {
    "facts": [],
    "id": "f-review",
    "kind": "file",
-   "path": "references/review-checklist.md",
+   "path": "references/code-standards.md",
    "sub": "The reviewer, unchanged",
    "title": "review-round-N.md"
   },
@@ -194,7 +194,7 @@ window.ORCHARD_MAP = {
    "title": "The run log"
   },
   "handoff": {
-   "detail": "Write the test report a developer accepts or sends back from - one screen on top in plain words (verdict, what was built, what was not, how it was checked, what is needed from the developer), and below it one piece of evidence per scenario and design frame, findings with their final state, checks run on the final change, what did not run, and a draft pull-request body that carries the top part, the verdict and the…",
+   "detail": "Write the test report a developer accepts or sends back from, with a draft pull-request body. Decides nothing. Use for \"write the test report\", \"hand this over\", \"draft the PR body\", or when the run reaches Ready.",
    "facts": [
     [
      "You type",
@@ -210,7 +210,7 @@ window.ORCHARD_MAP = {
     ],
     [
      "Stance",
-     "Editor. What does the developer need on one screen to decide? Tier: light, recommended; a separate agent at the Strict level (roles/report-writer.md)."
+     "Editor. What does the developer need on one screen to decide? Tier: light, recommended."
     ],
     [
      "Always",
@@ -225,7 +225,7 @@ window.ORCHARD_MAP = {
    "view": "skill-handoff"
   },
   "implement": {
-   "detail": "Build one work package of an approved plan, or one small task, test first in an iOS or Swift codebase - write the test bound to the scenario, see it fail for the right reason, write the least code that passes, remove what the change made unused, self-review, and stop at green without committing. Edits only the files the package owns.",
+   "detail": "Build one work package of an approved plan, or one small task, test first in an iOS or Swift codebase. Never commits. Use for \"implement package 2\", \"implement this\", \"make X work\", or when the run starts an implementer.",
    "facts": [
     [
      "You type",
@@ -241,7 +241,7 @@ window.ORCHARD_MAP = {
     ],
     [
      "Stance",
-     "Minimalist. What is the least change that makes this failing test pass? Tier: set per package by the plan (rule 7 in docs/workflow-model.md)."
+     "Minimalist. What is the least change that makes this failing test pass? Tier: set per package by the plan (docs/workflow-model.md)."
     ],
     [
      "Always",
@@ -265,7 +265,7 @@ window.ORCHARD_MAP = {
    "title": "coordinator"
   },
   "o-documenter": {
-   "detail": "The documenter writes the records a person reads or keeps. At Shared and Standard the coordinator plays it; at Strict the report is written by a separate agent, the report writer (report-writer.md).",
+   "detail": "The documenter writes the records a person reads or keeps. The coordinator plays it.",
    "facts": [],
    "id": "o-documenter",
    "kind": "role",
@@ -299,15 +299,6 @@ window.ORCHARD_MAP = {
    "path": "roles/planner.md",
    "sub": "The session you talk to",
    "title": "planner"
-  },
-  "o-report-writer": {
-   "detail": "At the Strict isolation level (risk, or a long run whose context is full) the test report is written by a separate agent that starts from the files alone. The verdict does not depend on who writes the report: scripts/verdict.py computes it at every level and the report quotes it.",
-   "facts": [],
-   "id": "o-report-writer",
-   "kind": "role",
-   "path": "roles/report-writer.md",
-   "sub": "Separate agent, Strict only",
-   "title": "report writer"
   },
   "o-reviewer": {
    "detail": "$ORCHARD is the folder one level above this file. The reviewer is always a separate agent, read-only, started by the review skill or by the coordinator in a run. It judges a change it did not write and whose author's reasoning it never sees.",
@@ -392,7 +383,7 @@ window.ORCHARD_MAP = {
    "title": "Ticket or task"
   },
   "plan": {
-   "detail": "Turn a ticket or a plain task into one plan file before any code is written, for a feature, a bug fix, a refactor or a new project. Reads the code, specs, design, tickets and existing scenarios; writes the scenarios with their basis and evidence, the design change, the impact, the work packages with owned files, tier and locks, and every open question once; stops for the developer's approval.",
+   "detail": "Turn a ticket or a task into one plan file before any code is written, then stop for the developer's approval. Also re-checks or drafts a feature's scenarios. Use for \"plan LED-7\", \"how should we build X\", \"re-check the scenarios of <Feature>\", \"write scenarios for <Feature>\".",
    "facts": [
     [
      "You type",
@@ -422,8 +413,17 @@ window.ORCHARD_MAP = {
    "title": "plan",
    "view": "skill-plan"
   },
+  "r-code-standards": {
+   "detail": "The bar every skill holds code to, and how a change is judged against it. Used by implement, test and debt (the rules of part C), and by the reviewer role, the review skill and the review rounds of a run (all of it). How a change is proved is in references/test-strategy.md.",
+   "facts": [],
+   "id": "r-code-standards",
+   "kind": "reference",
+   "path": "references/code-standards.md",
+   "sub": "iOS code standards and review",
+   "title": "code-standards"
+  },
   "r-debt-taxonomy": {
-   "detail": "Used by the debt skill. Technical debt is defined in docs/terms.md. The report is the deliverable: debt measures and ranks; it fixes nothing.",
+   "detail": "Used by the debt skill. Technical debt is work on internal quality that was put off and now costs more.",
    "facts": [],
    "id": "r-debt-taxonomy",
    "kind": "reference",
@@ -458,15 +458,6 @@ window.ORCHARD_MAP = {
    "sub": "Separate agent, one per package",
    "title": "implementer"
   },
-  "r-review-checklist": {
-   "detail": "Used by the reviewer role (roles/reviewer.md), by the review skill and by the review rounds of a run (references/run-flow.md). Each line is a question with the cheapest way to answer it. A mechanical hit is a candidate; a finding needs the breaking input, state or ordering, or the missing evidence, plus a concrete fix.",
-   "facts": [],
-   "id": "r-review-checklist",
-   "kind": "reference",
-   "path": "references/review-checklist.md",
-   "sub": "iOS review checklist",
-   "title": "review-checklist"
-  },
   "r-reviewer": {
    "detail": "$ORCHARD is the folder one level above this file. The reviewer is always a separate agent, read-only, started by the review skill or by the coordinator in a run. It judges a change it did not write and whose author's reasoning it never sees.",
    "facts": [],
@@ -477,7 +468,7 @@ window.ORCHARD_MAP = {
    "title": "reviewer"
   },
   "r-run-flow": {
-   "detail": "Used by run and by the coordinator role (roles/coordinator.md). The approved plan file is the contract. The rules of a run (one writer per file, walls between author and reviewer, tiers, isolation levels, when a run ends early) are in docs/workflow-model.md; this file is the procedure that applies them.",
+   "detail": "Used by run and by the coordinator role (roles/coordinator.md). The approved plan file is the contract. The rules of a run (one writer per file, walls between author and reviewer, tiers, when a run ends early) are in docs/workflow-model.md; this file is the procedure that applies them. The project's guides and profile override anything here.",
    "facts": [],
    "id": "r-run-flow",
    "kind": "reference",
@@ -495,7 +486,7 @@ window.ORCHARD_MAP = {
    "title": "scenario-draft"
   },
   "r-scenario-gate": {
-   "detail": "Used by plan in every mode: drafting scenarios for new work, and re-checking the existing scenarios of a feature against their sources. Sections 1 and 2 hold for both; section 3 is the re-check. The reviewer reads sections 1 and 2 to check a change against its sources (references/review-checklist.md, part A); it reports and settles nothing.",
+   "detail": "Used by plan in every mode: drafting scenarios for new work, and re-checking the existing scenarios of a feature against their sources. Sections 1 and 2 hold for both; section 3 is the re-check. The reviewer reads sections 1 and 2 to check a change against its sources (references/code-standards.md, part A); it reports and settles nothing.",
    "facts": [],
    "id": "r-scenario-gate",
    "kind": "reference",
@@ -504,7 +495,7 @@ window.ORCHARD_MAP = {
    "title": "scenario-gate"
   },
   "r-scenario-register": {
-   "detail": "Used by update-docs after acceptance, and by plan and verify whenever the gate check runs. The knowledge base and the register are defined in docs/terms.md; their paths are the profile keys knowledge_base and register. The project's guides override anything here.",
+   "detail": "Used by update-docs after acceptance, and by plan and verify whenever the gate check runs. The knowledge base is the project's Gherkin feature files and their register; the register is the table that links each scenario to its basis and its test. Their paths are the profile keys knowledge_base and register. The project's guides override anything here.",
    "facts": [],
    "id": "r-scenario-register",
    "kind": "reference",
@@ -512,17 +503,8 @@ window.ORCHARD_MAP = {
    "sub": "Scenario gate: writing the knowledge base, register template and checks",
    "title": "scenario-register"
   },
-  "r-standards": {
-   "detail": "The bar every skill holds code to. The project's guides (profile key guides) and its review rules (profile key review_rules) override anything here when they conflict (docs/boundaries.md, \"Conflicts\"); say so in the report when you deviate from this file because of them. $ORCHARD is the root of the skill set.",
-   "facts": [],
-   "id": "r-standards",
-   "kind": "reference",
-   "path": "references/standards.md",
-   "sub": "iOS production standards",
-   "title": "standards"
-  },
   "r-test-strategy": {
-   "detail": "How a change is proved, cheapest proof first. Used by plan (to name the kind of each planned test), implement and test (to write it), verify (to run it), review (to judge it) and handoff (to report it). Words such as unit test, behaviour test, oracle, fixture and affected tests are defined in docs/terms.md.",
+   "detail": "How a change is proved, cheapest proof first. Used by plan (to name the kind of each planned test), implement and test (to write it), verify (to run it), review (to judge it) and handoff (to report it). The kinds of test are defined in section 2.",
    "facts": [],
    "id": "r-test-strategy",
    "kind": "reference",
@@ -531,7 +513,7 @@ window.ORCHARD_MAP = {
    "title": "test-strategy"
   },
   "retro": {
-   "detail": "Improve the skill set from its own run log - group signals that repeat across runs (ended early, review findings, first-try failures, flaky tests, send-backs, step-ups), name the cause of each group, propose the smallest change that removes it and where it lives (core, project profile or review rules, personal), prove a core change on the sample, and let the owner accept or reject each.",
+   "detail": "Propose changes to the skill set from signals that repeat in its run log; the owner accepts or rejects each. Never loosens a rule. Use for \"retro\", \"what keeps going wrong\", \"run log report\".",
    "facts": [
     [
      "You type",
@@ -562,7 +544,7 @@ window.ORCHARD_MAP = {
    "view": "skill-retro"
   },
   "review": {
-   "detail": "Review a change to an iOS or Swift codebase - a pull request number, a branch, a commit range, a path, or the uncommitted working tree - with a separate, read-only reviewer that never saw the author's reasoning.",
+   "detail": "Review a change to an iOS or Swift codebase (pull request, branch, commit range, path or working tree) with a separate read-only reviewer. Never approves. Use for \"review\", \"PR 42\", \"before I merge\", \"second opinion on this diff\".",
    "facts": [
     [
      "You type",
@@ -593,7 +575,7 @@ window.ORCHARD_MAP = {
    "view": "skill-review"
   },
   "run": {
-   "detail": "Drive a workflow file from an approved plan to the test report without asking anyone - snapshot the locks, start one implementer per work package with a brief that is its whole world, verify every round with scripts, start a separate read-only reviewer, run fix rounds on the tier each finding calls for (at most three), run the once-per-run checks after the last edit, and hand over a report.",
+   "detail": "Drive a workflow from an approved plan to the test report by starting the other roles in order. Does none of the work itself; never commits. Use for \"run the plan\", \"continue the rounds\", \"fix the review findings\", or right after a plan is approved.",
    "facts": [
     [
      "You type",
@@ -605,7 +587,7 @@ window.ORCHARD_MAP = {
     ],
     [
      "Never",
-     "Writes code, tests or scenario files at Standard or Strict; reviews; rewrites the plan; waits mid-run for an answer; commits"
+     "Writes code, tests or scenario files; reviews; rewrites the plan; waits mid-run for an answer; commits"
     ],
     [
      "Stance",
@@ -622,6 +604,15 @@ window.ORCHARD_MAP = {
    "sub": "Build an approved plan",
    "title": "run",
    "view": "skill-run"
+  },
+  "s-agents_map.py": {
+   "detail": "Say which agent tool and which model or setting a tier means on this machine.",
+   "facts": [],
+   "id": "s-agents_map.py",
+   "kind": "script",
+   "path": "scripts/agents_map.py",
+   "sub": "Resolves a tier to a model",
+   "title": "agents_map.py"
   },
   "s-discover.sh": {
    "detail": "Prints what an iOS repository looks like, so adopt can draft the project profile and a skill can adapt to it: Orchard files, build system, test and lint commands, agent guides, Swift settings, test frameworks, CI, PR template. Read-only; no network. Output is Markdown; every line is a lead to confirm, not a profile value.",
@@ -732,7 +723,7 @@ window.ORCHARD_MAP = {
    "title": "verdict.py"
   },
   "test": {
-   "detail": "Write, harden or repair automated tests for iOS or Swift code so each fails for the right reason - unit tests (Swift Testing or XCTest), in-process behaviour tests, visual tests, deterministic seams (injected clock, ids, randomness, transport), flaky-test diagnosis with the failure rate before and after, and suite audits. Changes only the proof of behaviour that exists, plus the smallest seam the test needs.",
+   "detail": "Write, harden or repair automated tests for iOS or Swift code so each fails for the right reason. Use for \"add tests for X\", \"this test is flaky\", \"audit the test suite\", \"how should I test this\".",
    "facts": [
     [
      "You type",
@@ -763,7 +754,7 @@ window.ORCHARD_MAP = {
    "view": "skill-test"
   },
   "update-docs": {
-   "detail": "After the developer accepts a run, write the delivered scenario changes into the project's knowledge base (feature files and requirements register) in the project's own format, each with its basis, evidence and test; leave out what was not delivered; run the scenario check; show the diff. The only skill allowed to write the scenario files. Changes no code or tests, never commits.",
+   "detail": "After the developer accepts a run, write the delivered scenario changes into the project's knowledge base. Changes no code, never commits. Use for \"update the docs\", \"apply the approved scenarios\", \"close the plan\", or after \"accept\".",
    "facts": [
     [
      "You type",
@@ -794,7 +785,7 @@ window.ORCHARD_MAP = {
    "view": "skill-update-docs"
   },
   "verify": {
-   "detail": "Record what ran against this exact change, and what it showed - run the project's own checks cheapest first on the affected selection, stop at the first failure, record each command with its exit status, summary and the state of the change it ran against, check locked files by hash, settle an unsure server behaviour with one targeted call, put each design frame beside an app screenshot, and list what did not run.",
+   "detail": "Run the project's checks against this exact change and record what each showed. Judges nothing. Use for \"verify this change\", \"run the checks\", \"is the evidence current\", or when the run reaches Verify.",
    "facts": [
     [
      "You type",
@@ -1204,12 +1195,7 @@ window.ORCHARD_MAP = {
      "to": "r-reviewer"
     },
     {
-     "from": "r-review-checklist",
-     "kind": "feeds",
-     "to": "r-reviewer"
-    },
-    {
-     "from": "r-standards",
+     "from": "r-code-standards",
      "kind": "feeds",
      "to": "r-reviewer"
     }
@@ -1218,8 +1204,7 @@ window.ORCHARD_MAP = {
     {
      "ids": [
       "f-rules",
-      "r-review-checklist",
-      "r-standards"
+      "r-code-standards"
      ],
      "label": "What the reviewer reads"
     }
@@ -1259,12 +1244,7 @@ window.ORCHARD_MAP = {
     },
     {
      "col": 2,
-     "id": "r-review-checklist",
-     "row": 1
-    },
-    {
-     "col": 3,
-     "id": "r-standards",
+     "id": "r-code-standards",
      "row": 1
     },
     {
@@ -1604,9 +1584,14 @@ window.ORCHARD_MAP = {
    "about": "Set a project up. What it reads, what it runs, and the roles it names. Click the skill for its contract.",
    "edges": [
     {
-     "from": "r-review-checklist",
+     "from": "r-code-standards",
      "kind": "feeds",
      "to": "adopt"
+    },
+    {
+     "from": "adopt",
+     "kind": "calls",
+     "to": "s-agents_map.py"
     },
     {
      "from": "adopt",
@@ -1622,22 +1607,34 @@ window.ORCHARD_MAP = {
      "from": "adopt",
      "kind": "calls",
      "to": "s-runlog.py"
+    },
+    {
+     "from": "adopt",
+     "kind": "starts",
+     "to": "o-coordinator"
     }
    ],
    "groups": [
     {
      "ids": [
-      "r-review-checklist"
+      "r-code-standards"
      ],
      "label": "It reads"
     },
     {
      "ids": [
+      "s-agents_map.py",
       "s-discover.sh",
       "s-profile_check.py",
       "s-runlog.py"
      ],
      "label": "It runs"
+    },
+    {
+     "ids": [
+      "o-coordinator"
+     ],
+     "label": "Roles it names"
     }
    ],
    "id": "skill-adopt",
@@ -1647,27 +1644,37 @@ window.ORCHARD_MAP = {
     {
      "col": 1,
      "id": "adopt",
-     "row": 1.0
+     "row": 2.25
     },
     {
      "col": 0,
-     "id": "r-review-checklist",
-     "row": 1.0
+     "id": "r-code-standards",
+     "row": 2.25
     },
     {
      "col": 2,
-     "id": "s-discover.sh",
+     "id": "s-agents_map.py",
      "row": 0.0
     },
     {
      "col": 2,
-     "id": "s-profile_check.py",
+     "id": "s-discover.sh",
      "row": 1.0
     },
     {
      "col": 2,
-     "id": "s-runlog.py",
+     "id": "s-profile_check.py",
      "row": 2.0
+    },
+    {
+     "col": 2,
+     "id": "s-runlog.py",
+     "row": 3.0
+    },
+    {
+     "col": 2,
+     "id": "o-coordinator",
+     "row": 4.5
     }
    ],
    "title": "Skill: adopt"
@@ -1675,6 +1682,11 @@ window.ORCHARD_MAP = {
   {
    "about": "What to build, and its proof. What it reads, what it runs, and the roles it names. Click the skill for its contract.",
    "edges": [
+    {
+     "from": "r-code-standards",
+     "kind": "feeds",
+     "to": "plan"
+    },
     {
      "from": "r-impact-checklist",
      "kind": "feeds",
@@ -1687,11 +1699,6 @@ window.ORCHARD_MAP = {
     },
     {
      "from": "r-scenario-gate",
-     "kind": "feeds",
-     "to": "plan"
-    },
-    {
-     "from": "r-standards",
      "kind": "feeds",
      "to": "plan"
     },
@@ -1729,10 +1736,10 @@ window.ORCHARD_MAP = {
    "groups": [
     {
      "ids": [
+      "r-code-standards",
       "r-impact-checklist",
       "r-scenario-draft",
       "r-scenario-gate",
-      "r-standards",
       "r-test-strategy"
      ],
      "label": "It reads"
@@ -1764,22 +1771,22 @@ window.ORCHARD_MAP = {
     },
     {
      "col": 0,
-     "id": "r-impact-checklist",
+     "id": "r-code-standards",
      "row": 0.25
     },
     {
      "col": 0,
-     "id": "r-scenario-draft",
+     "id": "r-impact-checklist",
      "row": 1.25
     },
     {
      "col": 0,
-     "id": "r-scenario-gate",
+     "id": "r-scenario-draft",
      "row": 2.25
     },
     {
      "col": 0,
-     "id": "r-standards",
+     "id": "r-scenario-gate",
      "row": 3.25
     },
     {
@@ -1851,11 +1858,6 @@ window.ORCHARD_MAP = {
     {
      "from": "run",
      "kind": "starts",
-     "to": "o-report-writer"
-    },
-    {
-     "from": "run",
-     "kind": "starts",
      "to": "o-reviewer"
     }
    ],
@@ -1878,7 +1880,6 @@ window.ORCHARD_MAP = {
      "ids": [
       "o-coordinator",
       "o-implementer",
-      "o-report-writer",
       "o-reviewer"
      ],
      "label": "Roles it names"
@@ -1891,12 +1892,12 @@ window.ORCHARD_MAP = {
     {
      "col": 1,
      "id": "run",
-     "row": 3.25
+     "row": 2.75
     },
     {
      "col": 0,
      "id": "r-run-flow",
-     "row": 3.25
+     "row": 2.75
     },
     {
      "col": 2,
@@ -1925,13 +1926,8 @@ window.ORCHARD_MAP = {
     },
     {
      "col": 2,
-     "id": "o-report-writer",
-     "row": 5.5
-    },
-    {
-     "col": 2,
      "id": "o-reviewer",
-     "row": 6.5
+     "row": 5.5
     }
    ],
    "title": "Skill: run"
@@ -2056,7 +2052,7 @@ window.ORCHARD_MAP = {
    "about": "Write or repair tests. What it reads, what it runs, and the roles it names. Click the skill for its contract.",
    "edges": [
     {
-     "from": "r-standards",
+     "from": "r-code-standards",
      "kind": "feeds",
      "to": "test"
     },
@@ -2074,7 +2070,7 @@ window.ORCHARD_MAP = {
    "groups": [
     {
      "ids": [
-      "r-standards",
+      "r-code-standards",
       "r-test-strategy"
      ],
      "label": "It reads"
@@ -2097,7 +2093,7 @@ window.ORCHARD_MAP = {
     },
     {
      "col": 0,
-     "id": "r-standards",
+     "id": "r-code-standards",
      "row": 0.0
     },
     {
@@ -2117,12 +2113,12 @@ window.ORCHARD_MAP = {
    "about": "Rank the weakest code. What it reads, what it runs, and the roles it names. Click the skill for its contract.",
    "edges": [
     {
-     "from": "r-debt-taxonomy",
+     "from": "r-code-standards",
      "kind": "feeds",
      "to": "debt"
     },
     {
-     "from": "r-standards",
+     "from": "r-debt-taxonomy",
      "kind": "feeds",
      "to": "debt"
     },
@@ -2135,8 +2131,8 @@ window.ORCHARD_MAP = {
    "groups": [
     {
      "ids": [
-      "r-debt-taxonomy",
-      "r-standards"
+      "r-code-standards",
+      "r-debt-taxonomy"
      ],
      "label": "It reads"
     },
@@ -2158,12 +2154,12 @@ window.ORCHARD_MAP = {
     },
     {
      "col": 0,
-     "id": "r-debt-taxonomy",
+     "id": "r-code-standards",
      "row": 0.0
     },
     {
      "col": 0,
-     "id": "r-standards",
+     "id": "r-debt-taxonomy",
      "row": 1.0
     },
     {
@@ -2284,17 +2280,12 @@ window.ORCHARD_MAP = {
    "about": "One package, test first. What it reads, what it runs, and the roles it names. Click the skill for its contract.",
    "edges": [
     {
-     "from": "r-review-checklist",
+     "from": "r-code-standards",
      "kind": "feeds",
      "to": "implement"
     },
     {
      "from": "r-run-flow",
-     "kind": "feeds",
-     "to": "implement"
-    },
-    {
-     "from": "r-standards",
      "kind": "feeds",
      "to": "implement"
     },
@@ -2312,9 +2303,8 @@ window.ORCHARD_MAP = {
    "groups": [
     {
      "ids": [
-      "r-review-checklist",
+      "r-code-standards",
       "r-run-flow",
-      "r-standards",
       "r-test-strategy"
      ],
      "label": "It reads"
@@ -2333,11 +2323,11 @@ window.ORCHARD_MAP = {
     {
      "col": 1,
      "id": "implement",
-     "row": 1.5
+     "row": 1.0
     },
     {
      "col": 0,
-     "id": "r-review-checklist",
+     "id": "r-code-standards",
      "row": 0.0
     },
     {
@@ -2347,18 +2337,13 @@ window.ORCHARD_MAP = {
     },
     {
      "col": 0,
-     "id": "r-standards",
-     "row": 2.0
-    },
-    {
-     "col": 0,
      "id": "r-test-strategy",
-     "row": 3.0
+     "row": 2.0
     },
     {
      "col": 2,
      "id": "s-discover.sh",
-     "row": 1.5
+     "row": 1.0
     }
    ],
    "title": "Skill: implement"
@@ -2482,6 +2467,11 @@ window.ORCHARD_MAP = {
      "to": "handoff"
     },
     {
+     "from": "r-test-strategy",
+     "kind": "feeds",
+     "to": "handoff"
+    },
+    {
      "from": "handoff",
      "kind": "calls",
      "to": "s-evidence.py"
@@ -2495,17 +2485,13 @@ window.ORCHARD_MAP = {
      "from": "handoff",
      "kind": "starts",
      "to": "o-coordinator"
-    },
-    {
-     "from": "handoff",
-     "kind": "starts",
-     "to": "o-report-writer"
     }
    ],
    "groups": [
     {
      "ids": [
-      "r-gap-classification"
+      "r-gap-classification",
+      "r-test-strategy"
      ],
      "label": "It reads"
     },
@@ -2518,8 +2504,7 @@ window.ORCHARD_MAP = {
     },
     {
      "ids": [
-      "o-coordinator",
-      "o-report-writer"
+      "o-coordinator"
      ],
      "label": "Roles it names"
     }
@@ -2531,11 +2516,16 @@ window.ORCHARD_MAP = {
     {
      "col": 1,
      "id": "handoff",
-     "row": 1.75
+     "row": 1.25
     },
     {
      "col": 0,
      "id": "r-gap-classification",
+     "row": 0.75
+    },
+    {
+     "col": 0,
+     "id": "r-test-strategy",
      "row": 1.75
     },
     {
@@ -2552,11 +2542,6 @@ window.ORCHARD_MAP = {
      "col": 2,
      "id": "o-coordinator",
      "row": 2.5
-    },
-    {
-     "col": 2,
-     "id": "o-report-writer",
-     "row": 3.5
     }
    ],
    "title": "Skill: handoff"

@@ -10,9 +10,7 @@ A defect: what was seen, and what was expected.
 - The project profile `.orchard/profile.md`: knowledge base and `scenario_id_pattern`, plan and report folders, locked globs, commands (`build`, `test.unit`, `test.behaviour`, `test.visual`, `test.integration`, `lint`, `pr_check`), base branch, `device_policy`, real-backend rules. Platform values (workspace, scheme, destination) are profile keys.
 - The agents map (`.orchard/agents.md`, overridden by `.orchard/agents.local.md`).
 
-## Roles and isolation
-
-- Default isolation: Standard: one implementer for the one package, and a separate reviewer. A plan may raise it with a one-line reason; never below a separate reviewer. When the main session builds the package itself, the run is at Shared and is logged as Shared.
+## Roles
 
 | State | Role | Tier | Skill |
 | --- | --- | --- | --- |
@@ -21,7 +19,7 @@ A defect: what was seen, and what was expected.
 | Implement | Implementer, one package | Set by the plan | `implement` |
 | Verify | Verifier (coordinator, scripts) | Light | `verify` |
 | Review | Reviewer, separate agent | Strong for the full review; light for a review of fixes | `review` |
-| Ready | Documenter (coordinator; separate at Strict) | Light | `handoff` |
+| Ready | Documenter (coordinator) | Light | `handoff` |
 | After acceptance | Documenter, only when a scenario changed | Light | `update-docs` |
 | Whole run | Coordinator | Light | `run` |
 
@@ -49,18 +47,17 @@ A defect: what was seen, and what was expected.
 - `Implement → Plan` when the fix would change a public interface, fixture, text a person sees, stored data or a backend call, or a second package: the compact plan no longer holds; this ends the run early and the plan is redone at full size.
 - `Review → Ready` when no blocking finding is open and the once-per-run checks passed after the last edit, or three rounds are used (verdict `blocked` if a required check still fails).
 
-## Decision points
+## Gates
 
-| When | Person decides | Shown |
+| When | The developer decides | Shown |
 | --- | --- | --- |
-| Before | Approves the diagnosis and the fix, including base branch | Diagnosis and compact plan on one screen |
-| After | Accepts or sends back | Test report, with the regression test before and after |
-| After acceptance | Reviews the knowledge-base diff when a scenario changed; commits | `update-docs` diff and gate-check result; draft pull-request body |
+| Before | Approves the diagnosis and the fix, including base branch | Diagnosis and compact plan on one screen: before, the regression test failing; after, the intended fix |
+| After | Accepts or sends back | Test report: expected and actual, with the regression test before and after the fix |
 
 ## Ends early when
 
 - The defect cannot be reproduced: the diagnosis records what was tried.
-- No approved scenario states the expected behaviour, and the sources conflict on it with no rule in `docs/boundaries.md` to settle it.
+- No approved scenario states the expected behaviour, and the sources conflict on it with no written decision to settle it (`references/scenario-gate.md`, section 2).
 - The fix needs a file the package does not own, a locked file, or one of the changes a compact plan excludes.
 - A required profile key is missing, or a confirmed profile value changed.
 
@@ -74,4 +71,4 @@ A defect: what was seen, and what was expected.
 ## Handoffs
 
 - Commit, push, pull request, merge and release belong to the developer, with the draft pull-request body from `handoff`.
-- `update-docs` runs only after the developer says "accept", and only when the fix changed a scenario.
+- `update-docs` runs only after the developer says "accept", and only when the fix changed a scenario; the developer reviews its knowledge-base diff and gate-check result before committing.

@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | The workflow file and the approved plan | Nothing is withheld; it is the developer's session | The plan's status and its Result section; the run log through `runlog.py`; the task files below | Nothing of its own; the report comes from the documenter |
 
-It also plays two roles itself, because their output is the same whoever produces it: the **verifier** ([verifier.md](verifier.md)) and, at Shared and Standard, the **documenter** ([documenter.md](documenter.md)).
+It also plays two roles itself, because their output is the same whoever produces it: the **verifier** ([verifier.md](verifier.md)) and the **documenter** ([documenter.md](documenter.md)).
 
 ## The question it keeps asking
 
@@ -16,7 +16,7 @@ Is the evidence for this transition recorded? If not, the transition does not ha
 
 ## Task files
 
-Every role in a run, and every skill called alone, names its files this way. `<name>` is the plan's file name without `.md`; a skill called alone with no plan uses `<YYYY-MM-DD>-<slug>`. `plans_dir` and `reports_dir` are profile keys; both stay out of git. The procedure that writes them is [references/run-flow.md](../references/run-flow.md).
+Every role in a run, and every skill called alone, names its files this way. `<name>` is the plan's file name without `.md`; a skill called alone with no plan uses `<YYYY-MM-DD>-<slug>`. `<plans_dir>` and `<reports_dir>` are the profile keys of those names, or `.orchard/runs/plans` and `.orchard/runs/reports` when the profile has none; both stay out of git. The procedure that writes them is [references/run-flow.md](../references/run-flow.md).
 
 | File | Written by | Holds |
 | --- | --- | --- |
@@ -30,13 +30,13 @@ Every role in a run, and every skill called alone, names its files this way. `<n
 | `<reports_dir>/<name>/evidence.jsonl` | `verify`, through `evidence.py record` | One record per check that ran |
 | `<reports_dir>/<name>/screens/` | `verify` | Design renders and app screenshots |
 | `<reports_dir>/<name>/diagnosis.md` | `debug` | Reproduction, cause, the failing test |
-| `<reports_dir>/<YYYY-MM-DD>-<name>-test-report.md` | `handoff`, or the report writer at Strict | The report, from `templates/test-report.md` |
+| `<reports_dir>/<YYYY-MM-DD>-<name>-test-report.md` | `handoff` | The report, from `templates/test-report.md` |
 
 ## Starting a role
 
-1. Look up the role in the agents map: `.orchard/agents.local.md` first, then `.orchard/agents.md`. Take the tier from the plan (or the workflow when the plan says nothing), and the tool and setting for that tier from the map.
+1. Look up the role in the agents map: `.orchard/agents.local.md` first, then `.orchard/agents.md`. Take the tier from the plan (or the workflow when the plan says nothing), and the tool and setting for that tier from `python3 -I "$ORCHARD/scripts/agents_map.py" tier <strong|light>`. Exit 3 means the tier has no model named on this machine: start the agent on the session's model, say so once at the start of the run ("strong and light are not set in `.orchard/agents.local.md`; every agent runs on this session's model"), and log tiers as usual. It is never a reason to stop.
 2. Start the agent the way the tool's adapter says (`$ORCHARD/adapters/<tool>/README.md`).
-3. Hand it only its brief: for an implementer, the brief of run-flow section 2, saved as a file first; for the reviewer, the one line in [reviewer.md](reviewer.md); for the report writer, the brief in [report-writer.md](report-writer.md). Never the conversation, never another agent's reasoning.
+3. Hand it only its brief: for an implementer, the brief of run-flow section 2, saved as a file first; for the reviewer, the one line in [reviewer.md](reviewer.md). Never the conversation, never another agent's reasoning.
 4. Save what it returns into the task file above before reading it, so the record is what it said, not what you remember.
 5. Log the start with `runlog.py event RUN_ID tier --role <role> --round <r> --tier <strong|light> [--tokens N|na] [--seconds N]`.
 
@@ -46,7 +46,7 @@ Every failed loop and every required check that still fails at the end of a roun
 
 ## Never
 
-- Edits code or tests at Standard or Strict. At Shared the main session also plays the implementer, following [implementer.md](implementer.md) as if it were its brief, and the run is logged as Shared.
+- Edits code or tests.
 - Edits scenario files or the profile.
 - Reviews the change, or tells the reviewer what the implementers thought.
 - Rewrites the plan. A plan that proves wrong ends the run.

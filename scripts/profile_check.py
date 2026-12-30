@@ -3,21 +3,16 @@
 
   profile_check.py stamp <profile> [--root R]   rewrite every `file:<path>` or `file:<path>#<old>` source to
                                                 `file:<path>#<first 8 hex of sha256>`
-  profile_check.py check <profile> [--root R] [--skill S]
-                                                are the required keys filled, and do the file sources still hash the
-                                                same? With --skill, only the keys that skill reads (column "Read by")
+  profile_check.py check <profile> [--root R]   are the required keys filled, and do the file sources still hash the
+                                                same?
   profile_check.py get <profile> <key>          print the value of one key: its first code span (`...`) when the
                                                 cell has one, else the whole cell
 
 The profile is made of Markdown tables with the columns Key | Value | Source. The required keys are the ones marked
-(R) in templates/project-profile.md of this skill set, and the skills that read each key are the code spans of its
-"Read by" cell there (both read at run time; --template points elsewhere). `check --skill <name>` reports only the
-keys that skill reads: a missing required key it reads (exit 2), a changed or untracked source of a key it reads
-(exit 3). Without --skill every key is checked; `plan` and `run` read every required key, so theirs is the full check. A value is missing when the row
-is absent, the cell is empty, it says `missing`, or it is still a `<placeholder>`. The knowledge base keys
-(`knowledge_base`, `knowledge_base_check`, `locked_globs`) are also missing when they say `none` or `n/a`: every
-project keeps Gherkin feature files (templates/project-profile.md, section Knowledge base). The optional
-`tag_policy_untested` saying `none` or `n/a` counts as absent, so the core default applies.
+(R) in templates/project-profile.md of this skill set, read at run time (--template points elsewhere). A value is
+missing when the row is absent, the cell is empty, it says `missing`, or it is still a `<placeholder>`.
+`knowledge_base`, `knowledge_base_check` and `locked_globs` are also missing when they say `none` or `n/a`. The
+optional `tag_policy_untested` saying `none` or `n/a` counts as absent, so the core default applies.
 File source paths are relative to the project root: by default the folder that holds `.orchard/`. A source may sit in
 backticks or parentheses, or among other sources: the path stops at whitespace, #, ;, ,, |, a backtick, a bracket, a
 parenthesis or a quote, and never ends in . or : (the forms are listed in templates/project-profile.md). A file
@@ -31,7 +26,7 @@ Exit codes:
       get: the key is absent or missing
   3   check: a file source changed, is gone, was never stamped, or is not tracked by git (listed with its key).
       stamp: a file source is not tracked by git (listed, not stamped; the others are stamped)
-  64  wrong usage, the profile or template cannot be read, or --skill names a skill this skill set does not have
+  64  wrong usage, or the profile or template cannot be read
 """
 import argparse
 import hashlib
@@ -45,7 +40,6 @@ TEMPLATE = ORCHARD / 'templates' / 'project-profile.md'
 SOURCE = re.compile(r'''file:([^\s#;,|`()\[\]<>"']*[^\s#;,|`()\[\]<>"'.:])(?:#([0-9a-fA-F]*))?''')
 CODE_SPAN = re.compile(r'`([^`]+)`')
 REQUIRED = re.compile(r'^(\S+)\s+\(R\)$')
-SKILLS = ORCHARD / 'skills'
 NO_NONE = ('knowledge_base', 'knowledge_base_check', 'tag_policy_untested', 'locked_globs')
 NONE_VALUE = re.compile(r'(none|n/a)(?![\w/])', re.I)
 
@@ -61,8 +55,8 @@ def cells(line):
     return [c.strip() for c in re.split(r'(?<!\\)\|', line.strip().strip('|'))]
 
 
-def rows(path, column='source'):
-    """Yield (line index, key, value, <column>) for every row of a Key | Value | Source table."""
+def rows(path):
+    """Yield (line index, key, value, source) for every row of a Key | Value | Source table."""
     header = None
     for index, raw in enumerate(path.read_text(encoding='utf-8').splitlines()):
         line = raw.strip()
@@ -78,7 +72,7 @@ def rows(path, column='source'):
         if not header or header[0] != 'key':
             continue
         named = dict(zip(header, row))
-        yield index, named.get('key', '').strip('`'), named.get('value', ''), named.get(column, '')
+        yield index, named.get('key', '').strip('`'), named.get('value', ''), named.get('source', '')
 
 
 def required_keys(template):
@@ -88,15 +82,6 @@ def required_keys(template):
         if match:
             keys.append(match.group(1).strip('`'))
     return keys
-
-
-def read_by(template):
-    """key -> set of skill names in its "Read by" cell."""
-    found = {}
-    for _, key, _, cell in rows(template, 'read by'):
-        match = REQUIRED.match(key)
-        found[match.group(1) if match else key] = set(CODE_SPAN.findall(cell))
-    return found
 
 
 def untracked(root, paths):
@@ -151,16 +136,9 @@ def cmd_check(args):
     root = args.root or default_root(args.profile)
     values = profile_values(args.profile)
     required = required_keys(args.template)
-    scope = None
-    if args.skill:
-        if not (SKILLS / args.skill / 'SKILL.md').is_file():
-            print('unknown skill: %s' % args.skill, file=sys.stderr)
-            return 64
-        scope = {key for key, skills in read_by(args.template).items() if args.skill in skills}
-        required = [key for key in required if key in scope]
     missing = [key for key in required if key not in values or is_missing(values[key][0], key)]
     changed = []
-    sources = [(key, path, recorded) for key, (_, source) in values.items() if scope is None or key in scope
+    sources = [(key, path, recorded) for key, (_, source) in values.items()
                for path, recorded in SOURCE.findall(source)]
     not_tracked = set(untracked(root, sorted({path for _, path, _ in sources})))
     for key, path, recorded in sources:
@@ -173,8 +151,7 @@ def cmd_check(args):
             changed.append('%s: %s (not stamped; run stamp)' % (key, path))
         elif digest(target) != recorded.lower():
             changed.append('%s: %s (recorded %s, now %s)' % (key, path, recorded, digest(target)))
-    print('profile: %s (%d keys%s)' % (args.profile, len(values),
-                                      '; checked for %s: %d' % (args.skill, len(scope)) if scope is not None else ''))
+    print('profile: %s (%d keys)' % (args.profile, len(values)))
     if missing:
         print('missing required keys (%d):' % len(missing))
         print('\n'.join('  - ' + key for key in missing))
@@ -249,9 +226,7 @@ def main():
         command.add_argument('profile', type=Path)
         command.add_argument('--root', type=Path, help='project root (default: the folder that holds .orchard/)')
         command.add_argument('--template', type=Path, default=TEMPLATE, help='profile template with (R) marks')
-        command.set_defaults(fn=fn, skill=None)
-        if name == 'check':
-            command.add_argument('--skill', help='check only the keys this skill reads (column "Read by")')
+        command.set_defaults(fn=fn)
     get = sub.add_parser('get')
     get.add_argument('profile', type=Path)
     get.add_argument('key')

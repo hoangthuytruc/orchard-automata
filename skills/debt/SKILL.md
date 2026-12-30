@@ -1,6 +1,6 @@
 ---
 name: debt
-description: Inventory, score and rank technical debt in an iOS or Swift codebase or one module - hotspots by churn and complexity, crash risk, Swift concurrency debt, deprecated APIs, dead code, test gaps, duplication, dependency and documentation drift - into a ranked report with evidence, impact times likelihood over effort, and a first step per item. Fixes nothing. Use for "tech debt", "technical debt", "what should we clean up", "code health", "hotspots", "dead code", "deprecated APIs", "refactor backlog", "where is the risk in this codebase".
+description: Rank the technical debt in an iOS or Swift codebase or one module, with evidence and a first step per item. Fixes nothing. Use for "tech debt", "code health", "hotspots", "dead code", "what should we clean up".
 argument-hint: "[path or module] [--since 90d]"
 ---
 
@@ -12,7 +12,7 @@ A ranked, evidence-backed debt report the team can turn into a backlog. Read-onl
 
 | Reads | Writes | Never | Needs from the developer | Evidence |
 | --- | --- | --- | --- | --- |
-| The codebase and its history; [references/debt-taxonomy.md](../../references/debt-taxonomy.md) (read first); [references/standards.md](../../references/standards.md); the guides, for debt the project already tracks or accepts | One report at the path the developer names, else `<reports_dir>/debt-<date>-<scope>.md` | Fixes, refactors, creates tickets, commits | Nothing; they decide what goes on the backlog | Every item: `path:line` plus the signal and the command that produced it |
+| The codebase and its history; [references/debt-taxonomy.md](../../references/debt-taxonomy.md) (read first); [references/code-standards.md](../../references/code-standards.md); the guides, for debt the project already tracks or accepts | One report at the path the developer names, else `<reports_dir>/debt-<date>-<scope>.md` | Fixes, refactors, creates tickets, commits | Nothing; they decide what goes on the backlog | Every item: `path:line` plus the signal and the command that produced it |
 
 ## Why
 

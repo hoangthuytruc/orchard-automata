@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """The run log: what each run did, written by this script and never recalled by an agent. `retro` reads it.
 
-  runlog.py start --workflow W --skill S --task T [--isolation shared|standard|strict]       -> prints RUN_ID
+  runlog.py start --workflow W --skill S --task T       -> prints RUN_ID
   runlog.py event RUN_ID <type> [--role R] [--round N] [--tier strong|light] [--tokens N|na] [--seconds N] [--note T]
                                 [--cause plan_gap|executor|test_defect|flaky|environment|blocked]
   runlog.py finish RUN_ID --outcome delivered|green|red|blocked|ended_early [--findings N] [--tokens N|na] [--seconds N]
   runlog.py rate RUN_ID [--accepted N] [--rejected N] [--rework-minutes N] [--verify-minutes N]
-  runlog.py report [--since 30d] [--group workflow,isolation] [--json]
+  runlog.py report [--since 30d] [--group workflow,skill] [--json]
   runlog.py list [--limit 20]
 
 Event types:
@@ -30,13 +30,13 @@ Event types:
 
 Tokens are never estimated: pass --tokens only when the agent tool reports them, or `na` when it does not; the
 report then says "not available". On finish, --tokens and --seconds are those of the session that closes the run (a
-skill called alone, or the coordinator), not already given on an event. The isolation level defaults to standard, the default of the workflow model.
+skill called alone, or the coordinator), not already given on an event.
 
 File: $ORCHARD_RUNLOG, else ~/.orchard/runlog.jsonl. One JSON line per start, event, finish or rating, folded into
 one record per run when read. Nothing leaves the machine. When the file cannot be written, start prints `none` and
 the other commands accept `none` and do nothing, so a read-only home never breaks a run.
 
-The report prints, per group (default: workflow and isolation level):
+The report prints, per group (default: workflow):
   verification   share of runs that ended early; review findings per run; share of runs sent back at acceptance;
                  minutes spent verifying a run (from rate --verify-minutes)
   cost           tokens and minutes per accepted task (delivered or green), counting every run of the group,
@@ -69,8 +69,7 @@ ACCEPTED = ('delivered', 'green')
 CAUSES = ('plan_gap', 'executor', 'test_defect', 'flaky', 'environment', 'blocked')
 EVENTS = ('tier', 'step_up', 'ended_early', 'finding', 'loop_failed', 'first_try_fail', 'flaky', 'wait', 'approval_wait',
           'send_back', 'question', 'seeded_missed')
-ISOLATION = ('shared', 'standard', 'strict')
-GROUP_FIELDS = ('workflow', 'isolation', 'skill')
+GROUP_FIELDS = ('workflow', 'skill')
 BASELINE = 5
 NA = 'not available'
 
@@ -141,7 +140,7 @@ def known(run_id):
 def cmd_start(args):
     run_id = time.strftime('%Y%m%d-%H%M%S') + '-' + uuid.uuid4().hex[:6]
     ok = append({'run_id': run_id, 'kind': 'start', 'time': now_iso(), 'started_epoch': time.time(),
-                 'workflow': args.workflow, 'skill': args.skill, 'task': args.task, 'isolation': args.isolation})
+                 'workflow': args.workflow, 'skill': args.skill, 'task': args.task})
     print(run_id if ok else 'none')
     return 0
 
@@ -375,8 +374,8 @@ def cmd_report(args):
 
 def cmd_list(args):
     for run in runs()[-args.limit:]:
-        print('%s  %-20s %-9s %-12s %6s  %s' % (
-            run['run_id'], run.get('workflow', '?'), run.get('isolation', '?'), run.get('outcome', 'open'),
+        print('%s  %-20s %-12s %6s  %s' % (
+            run['run_id'], run.get('workflow', '?'), run.get('outcome', 'open'),
             ('%.0fm' % (run['duration_s'] / 60)) if isinstance(run.get('duration_s'), (int, float)) else '',
             (run.get('task') or '')[:60]))
     return 0
@@ -390,7 +389,6 @@ def main():
     start.add_argument('--workflow', required=True)
     start.add_argument('--skill', required=True)
     start.add_argument('--task', required=True)
-    start.add_argument('--isolation', choices=ISOLATION, default='standard')
     start.set_defaults(fn=cmd_start)
 
     event = sub.add_parser('event')
@@ -423,7 +421,7 @@ def main():
 
     report = sub.add_parser('report')
     report.add_argument('--since', type=parse_since, help='30d, 8w or 3m')
-    report.add_argument('--group', default='workflow,isolation', help='fields to group by: workflow, isolation, skill')
+    report.add_argument('--group', default='workflow', help='fields to group by: workflow, skill')
     report.add_argument('--json', action='store_true')
     report.set_defaults(fn=cmd_report)
 

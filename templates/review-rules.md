@@ -1,8 +1,8 @@
 # Review rules: <project>
 
 <!--
-Copy to .orchard/review-rules.md. The reviewer reads it after the core checklist (references/review-checklist.md).
-Project rules win over core when they disagree (docs/boundaries.md). Write only what is true for this project;
+Copy to .orchard/review-rules.md. The reviewer reads it after the core standards (references/code-standards.md).
+Project rules win over core when they disagree (references/scenario-gate.md, section 2). Write only what is true for this project;
 a rule true for every iOS project belongs in core.
 Each rule: an id, the rule in one line, how to see a breach, and the severity a breach gets.
 -->

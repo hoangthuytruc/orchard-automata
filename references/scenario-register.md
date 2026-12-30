@@ -1,14 +1,15 @@
 # Scenario gate: writing the knowledge base, register template and checks
 
 Used by `update-docs` after acceptance, and by `plan` and `verify` whenever the gate check runs. The knowledge base
-and the register are defined in `$ORCHARD/docs/terms.md`; their paths are the profile keys `knowledge_base` and
+is the project's Gherkin feature files and their register; the register is the table that links each scenario to its
+basis and its test. Their paths are the profile keys `knowledge_base` and
 `register`. The project's guides override anything here.
 
 ## 1. Writing the knowledge base
 
 Only `update-docs` writes the scenario files, only after the developer accepted the run, and only what was
-delivered and accepted (`$ORCHARD/docs/boundaries.md`). The source is the accepted plan's section 5 and its "Result"
-table, for a re-check the accepted plan alone. Order: confirm the lock, feature file, register, check.
+delivered and accepted. The source is the accepted plan's section 5 and its "Result"
+table, for a re-check the accepted plan alone.
 
 1. **Confirm the lock:** `python3 -I $ORCHARD/scripts/lock_check.py verify <snapshot>`. A locked file that changed
    during the run ends the step: report it to the developer, write nothing.

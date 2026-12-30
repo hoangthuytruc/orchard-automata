@@ -29,7 +29,6 @@ Roles and tiers come from the project's agents map (`.orchard/agents.md`, overri
 | Coordinator, planner, verifier, documenter | The session the developer started |
 | Implementer | A separate non-interactive Codex process per package, started from the coordinator's shell with the brief from `references/run-flow.md` section 2 as its prompt, in the working copy the plan names. Its final message is the return |
 | Reviewer | A separate Codex process with a read-only sandbox, prompt `Review <target> in the repository at <root>. Follow <skill set>/roles/reviewer.md.` Its final message is the review |
-| Report writer (Strict only) | A separate Codex process with the brief from `roles/report-writer.md` |
 
 What is not known yet:
 

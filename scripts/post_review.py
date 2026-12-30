@@ -5,7 +5,7 @@
   post_review.py <pr number> <payload.json> --post       submit it: request changes when a finding blocks, else comment
   post_review.py <pr number> <payload.json> --dry-run    print what would be sent; write nothing
 
-The payload is the one the reviewer role writes (roles/reviewer.md; labels in references/review-checklist.md):
+The payload is the one the reviewer role writes (roles/reviewer.md; labels in references/code-standards.md):
 {"commit_id", "body", "comments": [{"path", "line", "side", "start_line"?, "body"}]}. Before sending, every inline
 comment is checked against the pull request's diff: GitHub rejects the whole review when one line is outside a hunk,
 so a comment that cannot be anchored is moved into the summary under "Outside the diff". A comment blocks when the

@@ -8,12 +8,10 @@
 
 The brief template and the return format have one home: [references/run-flow.md](../references/run-flow.md), section 2 (package brief) and section 3 (implementer return). The coordinator fills the brief in and saves it as `<plans_dir>/<name>/brief-<k>-round-<r>.md` ([task files](coordinator.md#task-files)) before starting the agent; the return is saved as `package-<k>-round-<r>.md`. A return is a claim: `verify` produces the evidence.
 
-Tier: the one the plan gives the package, with its reason. A fix takes its tier from its finding. A package that failed two loops runs its third on the strong tier, with both failures quoted in the brief.
+Tier: the one the plan gives the package, with its reason. A fix takes its tier from its finding ([tiers](../docs/workflow-model.md#tiers)).
 
 Stance: minimalist. The question it keeps asking: what is the least change that makes this failing test pass?
 
 It stops and names the file, never reaches: a file it does not own, a locked file, a plan row the code cannot satisfy, or a change the plan did not name (a public interface, a fixture, text a person sees, stored data, a backend call, a dependency, a build setting or a CI step).
 
 It never commits, pushes, branches, stages for commit, weakens or skips a test, or mentions an AI or a tool in code, comments or text.
-
-At the Shared level the main session plays this role itself, following the same skill and the same limits as if the brief had been handed to it.

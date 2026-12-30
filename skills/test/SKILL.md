@@ -1,6 +1,6 @@
 ---
 name: test
-description: Write, harden or repair automated tests for iOS or Swift code so each fails for the right reason - unit tests (Swift Testing or XCTest), in-process behaviour tests, visual tests, deterministic seams (injected clock, ids, randomness, transport), flaky-test diagnosis with the failure rate before and after, and suite audits. Changes only the proof of behaviour that exists, plus the smallest seam the test needs. Use for "add tests for X", "this test is flaky", "make this test deterministic", "audit the test suite", "how should I test this", "this test is slow or random", or when code has no tests.
+description: Write, harden or repair automated tests for iOS or Swift code so each fails for the right reason. Use for "add tests for X", "this test is flaky", "audit the test suite", "how should I test this".
 argument-hint: "<type, file, feature or test name> [write|flaky|audit]"
 ---
 
@@ -12,7 +12,7 @@ Three modes, chosen from the argument or the context: **write** (add tests to a 
 
 | Reads | Writes | Never | Needs from the developer | Evidence |
 | --- | --- | --- | --- | --- |
-| The code under test, its existing tests, [references/test-strategy.md](../../references/test-strategy.md) (read first, every time), [references/standards.md](../../references/standards.md) | Tests and the smallest seam the code needs; for audit, a report at `<reports_dir>/test-audit-<date>.md` | Changes behaviour; weakens a test; records snapshots, or runs UI, monkey or real-backend suites unasked; commits | Whether to keep the tests; for a new dependency (a property-testing library), the decision | Each test with the source of its expected value, the failure it catches and the reason it failed first; for flaky, the failure rate before and after, with the command |
+| The code under test, its existing tests, [references/test-strategy.md](../../references/test-strategy.md) (read first, every time), [references/code-standards.md](../../references/code-standards.md) | Tests and the smallest seam the code needs; for audit, a report at `<reports_dir>/test-audit-<date>.md` | Changes behaviour; weakens a test; records snapshots, or runs UI, monkey or real-backend suites unasked; commits | Whether to keep the tests; for a new dependency (a property-testing library), the decision | Each test with the source of its expected value, the failure it catches and the reason it failed first; for flaky, the failure rate before and after, with the command |
 
 ## Why
 

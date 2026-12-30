@@ -8,7 +8,10 @@
                                                              scenario or "none: <reason>"; every scenario change
                                                              (section 5, up to its first ### sub-section) has a
                                                              basis, evidence, a test or @blocked:<reason>, and a
-                                                             requirement. A compact plan (a "## Compact plan" table)
+                                                             requirement; the top part's "Scenarios" table has a
+                                                             row for each added, changed or removed scenario, with
+                                                             its Before and After filled ("none: <why>" counts; a
+                                                             removed scenario needs no After). A compact plan (a "## Compact plan" table)
                                                              is checked instead: every row has a scenario id, a
                                                              reproduction, a cause at path:line, owned files, a tier
                                                              with its reason, and a proof
@@ -169,7 +172,9 @@ def check_coverage(path, proposed_re, ids):
     Every requirement row names a scenario or says "none: <reason>". Every scenario row that is not removed and not
     "Not a gate scenario" has a Basis, Evidence (a frame reference when the basis names Design), a Test or a
     @blocked:<reason> tag, and appears in a requirement row. Rows under a "###" sub-heading of section 5 (pending or
-    blocked scenarios) are not scenario changes. HTML comments are ignored. A plan with a "## Compact plan" section is
+    blocked scenarios) are not scenario changes. The top part's "## Scenarios" table shows the developer before and
+    after: at least one row per added, changed or removed scenario, each with its Before and After filled; a removed
+    scenario needs no After. HTML comments are ignored. A plan with a "## Compact plan" section is
     checked by check_compact instead. Older draft reports ("Coverage", "Proposed scenarios",
     "Team decisions" sections) are read the same way.
     """
@@ -180,8 +185,14 @@ def check_coverage(path, proposed_re, ids):
     if re.search(r'^##\s+compact plan\s*$', text, re.I | re.M):
         return check_compact(path, list(table_rows(text, lambda h2, h3: h2 == 'compact plan')), ids)
     errors, flags, defined, decided, covered = [], [], {}, set(), set()
-    rows = skipped = bare = 0
+    rows = skipped = bare = pairs = changes = 0
     per_scenario = collections.Counter()
+
+    def shown(cell):
+        cell = cell.strip()
+        reason = re.fullmatch(r'none\s*[:—–-]?\s*(.*)', cell, re.I)
+        return bool(cell) and not re.fullmatch(r'<[^<>]*>', cell) and not (reason and len(reason.group(1).split()) < 2)
+
     h2, header, sub = '', None, False
     for raw in text.splitlines():
         line = raw.strip()
@@ -214,8 +225,18 @@ def check_coverage(path, proposed_re, ids):
                     else:
                         bare += 1
                         errors.append('requirement %s: no scenario and no "none: <reason>"' % row[0])
+            elif h2.strip() == 'scenarios':
+                before = next((k for k in header if k.startswith('before')), None)
+                after = next((k for k in header if k.startswith('after')), None)
+                if before and after:
+                    pairs += 1
+                    if not shown(named.get(before, '')):
+                        errors.append('scenarios row %d: no "before" evidence and no "none: <why>"' % pairs)
+                    if not shown(named.get(after, '')) and not row[0].strip().lower().startswith('removed'):
+                        errors.append('scenarios row %d: no "after" evidence and no "none: <why>"' % pairs)
             elif ('scenario changes' in h2 or 'proposed scenarios' in h2) and not sub:
                 change = named.get('change', '').strip().lower()
+                changes += 'scenario changes' in h2 and change.startswith(('add', 'change', 'remove'))
                 for sid in found_ids(scenario_cell if 'change' in named else row[0]):
                     defined[sid] = (change, named)
             elif 'team decision' in h2:
@@ -247,6 +268,9 @@ def check_coverage(path, proposed_re, ids):
             errors.append('%s: in the scenario changes but in no requirement row (which requirement asks for it?)' % sid)
     for sid in sorted(covered - set(defined) - decided):
         errors.append('%s: named in a requirement row but not in the scenario changes' % sid)
+    if pairs < changes:
+        errors.append('%d scenarios added, changed or removed, but %d rows with Before and After in the top part\'s '
+                      '"Scenarios" table (templates/plan.md)' % (changes, pairs))
     flags += ['review: %s covers %d requirements (too broad?)' % (sid, n) for sid, n in sorted(per_scenario.items()) if n >= 4]
     for flag in flags:
         print(flag)

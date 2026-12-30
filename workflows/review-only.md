@@ -7,12 +7,12 @@ A change that already exists and needs an independent review: a pull request, a 
 ## Inputs
 
 - The target, and the plan file when one exists.
-- The project profile `.orchard/profile.md`: `guides`, `review_rules`, `pr_template`, `base_branch`. No command is run.
+- The project profile `.orchard/profile.md`: `base_branch` and the source keys. The guides and `.orchard/review-rules.md`. No command is run.
 - The agents map (`.orchard/agents.md`, overridden by `.orchard/agents.local.md`), for the reviewer.
 
-## Roles and isolation
+## Roles
 
-- Isolation: the reviewer is always a separate agent; nothing else is started. Logged as Shared.
+- The reviewer is always a separate agent; nothing else is started.
 
 | State | Role | Tier | Skill |
 | --- | --- | --- | --- |
@@ -36,9 +36,9 @@ A change that already exists and needs an independent review: a pull request, a 
 - `Review → Ready` when the reviewer's final message is saved and every inline finding's line lies inside a diff hunk.
 - No transition returns to Implement: this workflow changes nothing in the repository.
 
-## Decision points
+## Gates
 
-| When | Person decides | Shown |
+| When | The developer decides | Shown |
 | --- | --- | --- |
 | Before | Nothing | |
 | After | What to do with the findings; whether to post the review | Findings with type, severity, line, evidence and fix; open questions in plain words; what evidence exists and what is missing |

@@ -17,4 +17,3 @@ Project default. A personal override goes in `.orchard/agents.local.md` (never t
 | Planner | the developer's session | n/a | n/a | Runs `plan` |
 | Implementer | claude-code | adapters/claude-code: subagent with the implementer brief | shared tree | |
 | Reviewer | claude-code | adapters/claude-code: subagent `orchard-reviewer` | read-only | |
-| Report writer (Strict only) | claude-code | adapters/claude-code: subagent with the report-writer brief | read-only except the report | |

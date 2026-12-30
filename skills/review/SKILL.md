@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review a change to an iOS or Swift codebase - a pull request number, a branch, a commit range, a path, or the uncommitted working tree - with a separate, read-only reviewer that never saw the author's reasoning. Findings are anchored to a line each, with type (Blocker, Risk, NOTE), severity (High, Medium, Low, NIT), evidence and a concrete fix; how the change is built and how it fits the codebase is asked as open questions in plain words. On request it leaves the result as a draft review on the pull request; it never approves. Use for "review", "look over this", "PR 42", "before I merge", "second opinion on this diff", "code review", "audit this change".
+description: Review a change to an iOS or Swift codebase (pull request, branch, commit range, path or working tree) with a separate read-only reviewer. Never approves. Use for "review", "PR 42", "before I merge", "second opinion on this diff".
 argument-hint: "[PR number | branch | base..head | path] [--plan <plan file>] [--draft | --post]"
 ---
 

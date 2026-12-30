@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Build one work package of an approved plan, or one small task, test first in an iOS or Swift codebase - write the test bound to the scenario, see it fail for the right reason, write the least code that passes, remove what the change made unused, self-review, and stop at green without committing. Edits only the files the package owns. Use for "implement package 2", "implement this", "fix this from the failing test", "make X work", "add tests and implement", or when the run starts an implementer with a brief.
+description: Build one work package of an approved plan, or one small task, test first in an iOS or Swift codebase. Never commits. Use for "implement package 2", "implement this", "make X work", or when the run starts an implementer.
 argument-hint: "<plan file and package number | brief file | task in words>"
 ---
 
@@ -12,7 +12,7 @@ Red, green, refactor, verify, report. The change ships with the tests that prove
 
 | Reads | Writes | Never | Needs from the developer | Evidence |
 | --- | --- | --- | --- | --- |
-| One package of the approved plan, or its brief; the code it touches; [references/standards.md](../../references/standards.md), [references/test-strategy.md](../../references/test-strategy.md) | Code and tests in the files the package owns, uncommitted; red-run records through `evidence.py` | Edits a file it does not own or a locked file; weakens, skips or deletes a test; adds a dependency, build setting or CI step; commits | Nothing. It ends early when it needs a file it does not own | The return (format in [references/run-flow.md](../../references/run-flow.md), section 3): each test with the reason it failed first, backed by its red-run record, each command with its exit status. A claim until `verify` records it |
+| One package of the approved plan, or its brief; the code it touches; [references/code-standards.md](../../references/code-standards.md), [references/test-strategy.md](../../references/test-strategy.md) | Code and tests in the files the package owns, uncommitted; red-run records through `evidence.py` | Edits a file it does not own or a locked file; weakens, skips or deletes a test; adds a dependency, build setting or CI step; commits | Nothing. It ends early when it needs a file it does not own | The return (format in [references/run-flow.md](../../references/run-flow.md), section 3): each test with the reason it failed first, backed by its red-run record, each command with its exit status. A claim until `verify` records it |
 
 ## Why
 
@@ -20,7 +20,7 @@ A test written after the code passes without proving the change. It rests on tes
 
 ## Stance
 
-Minimalist. What is the least change that makes this failing test pass? Tier: set per package by the plan (rule 7 in [docs/workflow-model.md](../../docs/workflow-model.md#tiers)).
+Minimalist. What is the least change that makes this failing test pass? Tier: set per package by the plan ([docs/workflow-model.md](../../docs/workflow-model.md#tiers)).
 
 ## General steps
 
@@ -37,9 +37,9 @@ Minimalist. What is the least change that makes this failing test pass? Tier: se
 3. **Red.** For each scenario row, write the test at the cheapest kind that can observe the claim (the plan names it), bound to the scenario id as the project binds tests. If the project needs regenerating before a new file is seen, run `generate`. Run the scoped test command as a red run, recorded as [references/run-flow.md](../../references/run-flow.md) section 3 says (alone: in `<reports_dir>/<name>/evidence.jsonl`). Each new test must fail on its assertion, not on a compile error or a crash. Record the reason it failed. Name the test files in the red run (`--files`): from then on they are held by their hash, and you do not edit them. A test that turns out wrong is not adjusted until it passes: stop and return "test defect" with the evidence, or see it fail again in its new form and record that as a new red run.
 4. **Green.** The least implementation that passes, in the project's pattern and to the standards: isolation stated per type, no force unwraps or `try!`, clock, ids and randomness injected, accessibility identifiers on new controls, strings through the project's localisation, previews for new screen states.
 5. **Refactor.** Remove duplication you introduced; delete imports and symbols your change made unused. Touch nothing unrelated; name unrelated problems in the return.
-6. **Check.** The scoped tests, then `lint`. On a failure, fix the cause. Never edit a test after its red run to get there; never weaken an assertion, add a sleep or retry, raise a timeout, skip or delete a test, or lower a coverage floor.
-7. **Loops.** A loop is one red-green attempt that ends with the scoped tests still failing. After two failing loops on a light tier, stop and return both failures: the coordinator runs the third on the strong tier. After the third, stop and return where it stands.
-8. **Self-review** the diff against the line review in [references/review-checklist.md](../../references/review-checklist.md). Fix what you find.
+6. **Check.** The scoped tests, then `lint`. On a failure, fix the cause. Never edit a test after its red run to get there; never weaken a check ([code standards](../../references/code-standards.md), part C, section 11, says what counts), add a sleep or retry, or raise a timeout.
+7. **Loops.** After two loops that leave the scoped tests failing, stop and return both failures. When the brief carries earlier failures, stop after one. What follows is in [tiers](../../docs/workflow-model.md#tiers).
+8. **Self-review** the diff against part C of [references/code-standards.md](../../references/code-standards.md). Fix what you find.
 9. **Return** in the format of [references/run-flow.md](../../references/run-flow.md), section 3. State that nothing is committed. Alone: `runlog.py finish RUN_ID --outcome green|red|blocked`; log `first_try_fail` for a check that failed on its first run.
 
 **Fix rounds.** Each finding starts with a test that fails because of it, then the least fix. The finding's text is quoted in the brief; do not widen the fix beyond it.

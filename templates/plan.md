@@ -4,9 +4,10 @@ Status: draft
      `plan` sets draft and approved (approved only on the developer's word); `run` sets executed and accepted
      (accepted only on the developer's word); `update-docs` sets documented. A re-check has no run: `plan` moves it
      approved → accepted on the developer's word. -->
-Workflow: <feature-development | bug-fix> · Isolation: <Shared | Standard | Strict> (<reason if raised>) · Base branch: <branch>
+Workflow: <feature-development | bug-fix> · Base branch: <branch>
 
-<!-- Top part: for the developer. One screen, plain words, read in two minutes. No paths, type or test names.
+<!-- Top part: for the developer. One screen, plain words, read in two minutes. No paths, type or test names
+     outside the Scenarios table.
      If a line would not change what the developer decides, it belongs in the working detail. -->
 
 ## In short
@@ -21,10 +22,15 @@ Workflow: <feature-development | bug-fix> · Isolation: <Shared | Standard | Str
 - Risk: <what it costs or risks, in one line>
 
 ## Scenarios
-<n> added, <n> changed, <n> removed. In plain words:
-- Added: <title> (required by <spec name or design screen>)
-- Changed: <title>: <what is different>
-- Removed: <title>: <why>
+<n> added, <n> changed, <n> removed.
+<!-- One row per scenario. Before and after are evidence of the same type, the one a person checks fastest
+     (roles/planner.md): a screenshot, a recording, or the code with its test result. Code is cited by its row of
+     section 3. A removed scenario has no "after". Evidence that could not be captured: "none: <why>". -->
+| Scenario | Before: the app today | After: what will be built |
+| --- | --- | --- |
+| Added: <title> (required by <spec name or design screen>) | <evidence> | <evidence> |
+| Changed: <title>: <what is different> | <evidence> | <evidence> |
+| Removed: <title>: <why> | <evidence> | |
 Kept by team decision, for you to confirm: <title>, or none.
 
 ## What I need from you
@@ -108,7 +114,7 @@ while the fix stays in one package and changes no public interface, fixture, tex
 backend call. If any of those must change, stop and write the full plan.
 
 A compact plan is this file with one part replaced, nothing else:
-- Kept: the header lines (title, Status, Workflow line with isolation and base branch).
+- Kept: the header lines (title, Status, Workflow line with base branch).
 - Kept, shortened: the top part for the developer. "In short", "What changes for the person using the app" and
   "What I need from you" always; the others in a line each, or left out when they would say nothing.
 - Kept: the "Working detail" heading and its Sources line.

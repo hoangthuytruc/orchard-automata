@@ -40,6 +40,7 @@ SKILLS = {
     'handoff': ('run', 'Report you can accept from'),
 }
 SCRIPT_SUBS = {
+    'agents_map.py': 'Resolves a tier to a model',
     'discover.sh': 'What the repository looks like', 'evidence.py': 'Records every check', 'gate_check.py': 'Checks scenarios and coverage',
     'leak_check.py': 'Finds private text in core', 'lock_check.py': 'Proves locked files unchanged', 'plan_seal.py': 'Binds approval to the text',
     'post_review.py': 'Posts one review, never approves', 'profile_check.py': 'Checks the project profile', 'runlog.py': 'Writes the run log',
@@ -48,7 +49,7 @@ SCRIPT_SUBS = {
 ROLE_SUBS = {
     'coordinator': 'The session you started', 'planner': 'The session you talk to', 'implementer': 'Separate agent, one per package',
     'verifier': 'Scripts, run by the coordinator', 'reviewer': 'Separate agent, read-only', 'documenter': 'Writes what a person keeps',
-    'report-writer': 'Separate agent, Strict only', 'plan-verifier': 'Separate agent, checks the plan',
+    'plan-verifier': 'Separate agent, checks the plan',
 }
 PEOPLE = {
     'p-ticket': ('Ticket or task', 'You bring it', 'A ticket, a spec and a design, or one sentence. The plan reads the sources fresh.'),
@@ -63,7 +64,7 @@ PEOPLE = {
 FILES = {
     'f-plan': ('The plan file', 'Sealed when approved', 'One file: a top part for you, working detail for the agents. Templates: templates/plan.md.', 'templates/plan.md'),
     'f-evidence': ('evidence.jsonl', 'One record per check', 'What ran, on which exact state of the change, with what result. Red runs keep the hash of their test files.', 'docs/principles.md'),
-    'f-review': ('review-round-N.md', 'The reviewer, unchanged', 'The reviewer\'s final message, saved as it was returned. One file per round.', 'references/review-checklist.md'),
+    'f-review': ('review-round-N.md', 'The reviewer, unchanged', 'The reviewer\'s final message, saved as it was returned. One file per round.', 'references/code-standards.md'),
     'f-report': ('The test report', 'Verdict, proof, gaps', 'One screen on top in plain words, the evidence below, and a draft pull-request body.', 'templates/test-report.md'),
     'f-runlog': ('The run log', 'On your machine only', 'What each run did, written by a script: tiers, failed loops with their cause, findings, tokens and time when the tool reports them.', 'scripts/runlog.py'),
     'f-profile': ('.orchard/profile.md', 'The project\'s facts', 'Build, test and lint commands, where scenarios, specs and designs live, which files are locked. Each value with its source.', 'templates/project-profile.md'),
@@ -186,14 +187,13 @@ def curated_views():
          'path': 'workflows/review-only.md',
          'place': grid([
              ['p-target', 'review', 'r-reviewer', 'f-review', 'p-post'],
-             ['', 'f-rules', 'r-review-checklist', 'r-standards', 's-post_review.py'],
+             ['', 'f-rules', 'r-code-standards', '', 's-post_review.py'],
          ]),
-         'groups': [{'label': 'What the reviewer reads', 'ids': ['f-rules', 'r-review-checklist', 'r-standards']}],
+         'groups': [{'label': 'What the reviewer reads', 'ids': ['f-rules', 'r-code-standards']}],
          'edges': chain('p-target', 'review') + [
              {'from': 'review', 'to': 'r-reviewer', 'kind': 'starts'}, {'from': 'r-reviewer', 'to': 'f-review', 'kind': 'writes'},
              {'from': 'f-review', 'to': 'p-post', 'kind': 'calls'}, {'from': 'p-post', 'to': 's-post_review.py', 'kind': 'calls', 'label': 'on request'},
-             {'from': 'f-rules', 'to': 'r-reviewer', 'kind': 'feeds'}, {'from': 'r-review-checklist', 'to': 'r-reviewer', 'kind': 'feeds'},
-             {'from': 'r-standards', 'to': 'r-reviewer', 'kind': 'feeds'}]},
+             {'from': 'f-rules', 'to': 'r-reviewer', 'kind': 'feeds'}, {'from': 'r-code-standards', 'to': 'r-reviewer', 'kind': 'feeds'}]},
         {'id': 'run', 'title': 'Inside a run', 'about': 'Agents work through files, never through each other. Scripts produce the evidence and compute the verdict.',
          'path': 'references/run-flow.md',
          'place': grid([

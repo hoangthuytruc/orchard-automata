@@ -15,7 +15,7 @@ Ready to accept, when all hold:
   - no required check failed or is stale: the latest record of each check and selection, red runs, screenshots and
     recordings left out
   - no blocking finding is open in the latest review file: a Blocker or a Risk, or High or Medium
-    (references/review-checklist.md part D), read from the findings table (Type, Severity, State columns) or from
+    (references/code-standards.md part D), read from the findings table (Type, Severity, State columns) or from
     the `### <where> · <Type> · <Severity>` headings of part E. A finding is closed only when its state starts with
     "fixed"; a line saying a finding is "not fixed" keeps the verdict at Not ready
   - no test file changed after the red run that named it (`evidence.py held`): a test edited after it was seen

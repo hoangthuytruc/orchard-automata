@@ -1,6 +1,6 @@
 ---
 name: debug
-description: Find why something fails in an iOS or Swift codebase - reproduce it on demand, reduce it to the smallest case, test one hypothesis at a time, confirm the cause by turning it on and off, and leave one regression test that fails because of the cause. Never fixes. Use for "why does this crash", "find the cause of", "this fails sometimes", "debug this", "it worked before", "reproduce this bug", or as the first step of a bug fix.
+description: Find why something fails in an iOS or Swift codebase and leave one failing regression test. Never fixes. Use for "why does this crash", "debug this", "this fails sometimes", or as the first step of a bug fix.
 argument-hint: "<what you saw> --expected <what you expected> [--since <commit>]"
 ---
 

@@ -2,13 +2,16 @@
 
 Used by `plan` in every mode: drafting scenarios for new work, and re-checking the existing scenarios of a feature
 against their sources. Sections 1 and 2 hold for both; section 3 is the re-check. The reviewer reads sections 1 and 2 to
-check a change against its sources (`$ORCHARD/references/review-checklist.md`, part A); it reports and settles nothing. Drafting from scratch is in
+check a change against its sources (`$ORCHARD/references/code-standards.md`, part A); it reports and settles nothing. Drafting from scratch is in
 `$ORCHARD/references/scenario-draft.md`. Writing the approved result into the knowledge base, the register template
 and the checks are in `$ORCHARD/references/scenario-register.md`. The project's guides override anything here.
 
-Scenario, basis, source, requirement and register are defined in `$ORCHARD/docs/terms.md`. Which conflicts an agent
-settles and which go to a person is in `$ORCHARD/docs/boundaries.md`, "Conflicts"; the rules in section 2 apply
-that table to scenarios.
+Words used here. A **source** is a spec, a design or a recorded decision, and a ticket where the profile ranks it as
+a basis; code is read to learn today's behaviour and is not a source. A **requirement** is one thing a source says
+the product must do. A **scenario** is one acceptance criterion written as an example, in the words a person sees.
+Its **basis** is the source that justifies it. An **approved scenario** is one already in the knowledge base; a
+**plan scenario** is one of the approved plan, and during a run the plan scenarios govern. A **recorded decision**
+is a dated decision by the developer or the product owner, written in the register as `Team decision`.
 
 ## 1. Sources
 
@@ -19,8 +22,8 @@ for a design; file and symbol for code.
 
 | Source | Profile keys | How to read it | Standing |
 | --- | --- | --- | --- |
-| Spec | `spec_source`, `source_ranking` | The full text of each page, not a search excerpt. Start from the pages the feature file and the register cite, then check whether each page's version moved since the cited one. | **Current** specs are a basis. **Legacy** pages (an earlier product or release, pages the profile ranks as superseded) explain intent and are not a basis. |
-| Ticket | `tracker`, `source_ranking` | The ticket with its comments when the description is thin. | Supports a spec: acceptance criteria product confirmed, a done bug that fixed a rule. Core default: a ticket alone is not a basis. It is one only when the profile's `source_ranking` says so (`ticket alone is a basis`). |
+| Spec | `spec_source` | The full text of each page, not a search excerpt. Start from the pages the feature file and the register cite, then check whether each page's version moved since the cited one. | **Current** specs are a basis. **Legacy** pages (an earlier product or release, pages the profile ranks as superseded) explain intent and are not a basis. |
+| Ticket | `tracker` | The ticket with its comments when the description is thin. | Supports a spec: acceptance criteria product confirmed, a done bug that fixed a rule. Core default: a ticket alone is not a basis. It is one only when the profile's `source_ranking` says so (`ticket alone is a basis`). |
 | Design | `design_source` | The **reference version** the profile pins. Without a pinned version, the live file, and say so. | A basis for labels, layout, visible controls and states. |
 | Code and tests | none | Search or a code index. The feature's views, models and use cases; the tests bound to each scenario. | Never a basis. It shows today's behaviour, where tests bind, and who owns a behaviour (client, remote config or server). |
 | Decisions | none | The plan files already accepted, and the register's "Team decisions" table. | A dated decision by the owner or product is the basis `Team decision`. |
@@ -44,6 +47,31 @@ design frame as `D/<frame id>`.
 
 ## 2. Decision rules
 
+### Conflicts: who settles
+
+A conflict is two statements that cannot both hold for the same behaviour or the same file. The default is one
+line: when neither side is your own unapproved work, stop and record both sides for the developer. Three laws say
+why, and when an agent may act:
+
+1. **What is approved is fixed.** The plan, with its scenarios, scope, split into work packages and locked files, changes only by the developer, who approved it. The project's rules change only by the developer. A source changes only by the product owner, and another system's values only by that system's owner.
+2. **The agent's side gives way.** What is not yet approved is the agent's: the code and the tests its change touches, inside the files its package owns. When that is one side of a conflict, the agent changes it. **Code is never a requirement**: existing code shows current behaviour, it does not justify a scenario, and it never wins a conflict. This law is not leave to weaken a check, to change a locked file, or to work around another system.
+3. **A written decision stands in for the person.** Where the person has already decided, in one of the four written decisions listed below, the agent applies that decision and records where it is written. Nothing else in writing counts, a recorded decision included. Where the person has not, the agent records both sides with where each comes from, and the person decides.
+
+The written decisions an agent may apply, and nothing else in writing:
+
+| Written decision | What it settles |
+| --- | --- |
+| A plan scenario | What the product does, for this run: code and tests that contradict it change |
+| The profile's source ranking, when the team wrote one | Which source wins. Core has no opinion on it, and no step asks for one |
+| A design choice the approved plan states with its reason | It overrides a core standard, never a project rule. The report names the deviation and proposes the change to the core standard |
+| A project rule | It overrides a core standard |
+
+A recorded decision is a source, not one of these. No written decision lets an agent weaken a check or change a
+locked file. What the product should do is the product owner's to answer, and another system's value is its
+owner's; both are reached through the developer.
+
+### Rules for scenarios
+
 Apply these alone. Ask the owner only when none settles the case.
 
 1. **A scenario stays only when a current spec or the reference design requires it.** Check each Given, When and
@@ -52,11 +80,13 @@ Apply these alone. Ask the owner only when none settles the case.
    calls): propose it as a team decision. Until the owner confirms, it is "to confirm", not kept. With the
    confirmation it becomes `Team decision` with the date and the spec product must update.
 3. **No source and no such rule** (inferred, legacy only, ticket only when tickets are not a basis): remove.
-4. **Spec against spec:** the newer release's spec wins over an older page; a spec backed by a done bug and a
-   design frame wins over a page nobody updated. Keep the scenario of the winner, retire those whose Given can no
-   longer happen, and add "update page X" for product.
-5. **Spec against design:** the design wins on labels, layout and visible controls; the spec wins on behaviour and
-   data rules. Where the owner already decided otherwise, record that decision instead.
+4. **Source against source** is a conflict like any other: both readings go to the owner ("Conflicts: who
+   settles", law 3). Only when the team wrote a `source_ranking` in the profile does it decide, with the versions it
+   pins: keep the scenario of the winner, retire those whose Given can no longer happen, and add "update page X" for
+   product.
+5. **Spec against design** is one such pair. A team that settles it by topic (for example the design on labels,
+   layout and visible controls, the spec on behaviour and data rules) writes that in `source_ranking`. A recorded decision that
+   disagrees with a spec or a design is flagged, with both sides, for the developer.
 6. **Server-decided values** (lock counts, caps, waits, expiry, send limits) are not conflicts and not app rules.
 7. **Owner of a behaviour:** server, client or remote config. A fix goes to its owner. No client copy of a server
    rule, no workaround.

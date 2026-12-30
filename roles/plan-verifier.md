@@ -23,7 +23,7 @@ Check each against the code and the sources yourself; a plan's own statement is 
 1. **Claims about the code.** Every `path:line`, every "today the app does …", every file a package owns: does it exist and say what the plan says?
 2. **Sources.** Every requirement's quote: is it in the source, at the version cited? Every scenario's basis: does the source require it? Is a rule, a step or an error in the sources missing from the requirements?
 3. **Callers.** For every interface, type or format the design change alters: is each caller listed, and is what it relies on kept? Search the whole repository.
-4. **Packages.** Does any file belong to two packages? Does a package need a file it does not own, or a file that is locked? Can each package be finished from its rows alone?
+4. **Packages.** Does any file belong to two packages? Does a package need a file it does not own, or a file that is locked? Can each package be finished from its rows alone? Is a package that touches a path in the profile's `risk_areas` on the strong tier?
 5. **Tests.** Can each planned test observe its claim at the kind named? Does its expected value come from a source that outranks the code (`$ORCHARD/references/test-strategy.md`, section 16)? Does the command it needs exist in the profile?
 6. **Size.** Is anything in the plan asked for by no source? Is a scenario proved twice?
 

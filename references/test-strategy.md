@@ -1,9 +1,11 @@
 # Test strategy
 
 How a change is proved, cheapest proof first. Used by `plan` (to name the kind of each planned test), `implement`
-and `test` (to write it), `verify` (to run it), `review` (to judge it) and `handoff` (to report it). Words such as
-unit test, behaviour test, oracle, fixture and affected tests are defined in `$ORCHARD/docs/terms.md`. Commands,
-time budgets and which kinds are enabled are project values in the profile (`test.unit`, `test.behaviour`,
+and `test` (to write it), `verify` (to run it), `review` (to judge it) and `handoff` (to report it). The kinds of test
+are defined in section 2. Three more words are used throughout: an oracle is what decides that a test failed (an
+example, an approved snapshot, a property, a person); a fixture is fixed test data, such as a recorded server
+reply; affected tests are the tests selected because the change touches the code they cover. Commands
+and which kinds are enabled are project values in the profile (`test.unit`, `test.behaviour`,
 `test.visual`, `test.integration`, `lint`, `affected_map`, `backend_environments`).
 
 Contents: 1 The seven checks · 2 Each check, defined · 3 Where iOS code is tested · 4 Choosing a kind ·
@@ -14,20 +16,19 @@ Contents: 1 The seven checks · 2 Each check, defined · 3 Where iOS code is tes
 
 ## 1. The seven checks
 
-This is the test pyramid applied to a run: each scenario is proved by the cheapest kind of test that can fail for
-the right reason, and each kind runs only as often as its cost allows. The seven rows run from cheapest to most
-expensive: five kinds of automated check, then the full regression run and manual checks. Those two are not kinds,
-but they are scheduled the same way.
+Each scenario is proved by the cheapest kind of test that can fail for the right reason, and each kind runs only as
+often as its cost allows. Cheapest first: five kinds of automated check, then the full regression run and manual
+checks, which are not kinds but are scheduled the same way.
 
-| Check | Proves | When it runs | Selection |
-| --- | --- | --- | --- |
-| Static analysis | Rules a script can see | Every round | Whole change |
-| Unit tests | One rule, calculation, mapping or data-layer contract, alone | Every round | Affected tests only |
-| Visual tests | How a screen looks: layout, clipping, styling, themes | Once per run, after the last edit, when the profile enables them | Affected tests only |
-| Behaviour tests | How the app reacts: state changes, navigation, the outcome of a journey | Every round when in-process; once per run, after the last edit, when through the UI | Affected tests only |
-| Integration tests | Every endpoint the app calls works against the real backend | Once per run, after the last edit, only when the plan names endpoints; never as a default every run | The endpoints the plan names only |
-| Full regression run | Regressions outside the change | Outside the run: CI or release | All tests, all endpoints |
-| Manual checks | What no automated check reaches | After the run | Items the report lists as not automated |
+| Check | When it runs | Selection |
+| --- | --- | --- |
+| Static analysis | Every round | Whole change |
+| Unit tests | Every round | Affected tests only |
+| Visual tests | Once per run, after the last edit, when the profile enables them | Affected tests only |
+| Behaviour tests | Every round when in-process; once per run, after the last edit, when through the UI | Affected tests only |
+| Integration tests | Once per run, after the last edit, only when the plan names endpoints; never as a default every run | The endpoints the plan names only |
+| Full regression run | Outside the run: CI or release | All tests, all endpoints |
+| Manual checks | After the run | Items the report lists as not automated |
 
 ## 2. Each check, defined
 
@@ -85,14 +86,13 @@ Any call to the real backend, from a test or a single probe, follows four rules:
 1. **Test environments only, never production.** Only the environments in `backend_environments`, with the sign-in
    method the profile gives. With `none`, no call is made.
 2. **One targeted call per question, never repeated on failure.** Never a whole suite to answer one question.
-3. **It removes the data it created** (`backend_cleanup`). The report lists anything it could not remove. When
-   the profile has no `backend_cleanup`, no real-backend call or integration test that creates data runs; each is
-   recorded "not run: no clean-up method in the profile".
+3. **It removes the data it created**, in every project. The plan row for the call says how. A call that creates
+   data and has no way to remove it does not run; it is recorded "not run: no way to remove its data". The report
+   lists anything that could not be removed.
 4. **It records the request shape, the status and the reply shape**, never tokens or personal data unless the result
    cannot be shown without them, and then masked.
 
-A reply that disagrees with the plan is a gap, classified by `$ORCHARD/references/gap-classification.md`, not a
-reason to change the plan or the test.
+A reply that disagrees with the plan is a gap (`$ORCHARD/references/gap-classification.md`).
 
 ## 6. Design match is not a visual test
 
@@ -105,46 +105,20 @@ style), never whole-screen thumbnails. Read each element's design properties (fo
 and check them against the code. Every text the design shows must also be what the spec says for that state. The
 app picture shows that frame's state and no other: when no app state matches, say so instead of pairing a near one.
 
-A design comparison has a person as oracle: putting two pictures side by side proves nothing until someone looks.
-It is listed under manual checks in the report, whatever tool made the pictures, until a snapshot of that screen
-has been approved.
+A design comparison has a person as oracle. It is listed under manual checks in the report, whatever tool made the
+pictures, until a snapshot of that screen has been approved.
 
 ## 7. The four axes
 
-A name such as "unit test" does not say what is under test, what is being claimed, how failure is decided, or where
-the inputs come from. A test is only described when all four are answered. The seven checks are shorthand for seven
-common combinations. The axes follow Alperen Keles's vocabulary for testing
-(https://alperenkeles.com/posts/vocab-for-testing/).
+A kind's name does not say how failure is decided (the oracle) or where the inputs come from. Three consequences:
 
-| Check | What is under test | State | What is claimed | How failure is decided (the oracle) | Where inputs come from |
-| --- | --- | --- | --- | --- | --- |
-| Static analysis | The source text of the whole change | None: nothing runs | A rule holds: layering, style, a test traced to every scenario | The rule itself | None: no input is run |
-| Unit tests | A function or a type; in the data layer, a small module | Mostly stateless | Functional correctness | Example: a stated input and its stated output | Hand-picked examples; a table of boundary values |
-| Visual tests | One screen, rendered | Stateless: one fixed state | Appearance | Snapshot: an image a person approved earlier | Hand-picked states |
-| Behaviour tests | A module in-process, or the whole app through the UI | Stateful | Functional correctness | Example, checked at each step of a scenario and not only at its end | Hand-written scenarios; faults injected through the test double |
-| Integration tests | The app together with the real backend | Stateful | The contract with the server holds | Compatibility: the live reply against the fixture and the plan | One call per endpoint |
-| Full regression run | Everything | Both | Whatever the re-run tests claim | Theirs | Theirs |
-| Manual checks | The app on a device | Stateful | Anything | A person | A person |
-
-What the axes show:
-
-- **Two of the seven rows are not kinds of test.** The full regression run is a selection (all tests) at a time
-  (outside the run). A manual check is any check whose oracle is a person. Visual tests are named by what they
-  claim, appearance, and not by their usual oracle.
-- **Only two things are claimed: functional correctness and appearance.** Accessibility is checked in review and
-  wherever the project's UI tests audit it. Performance is measured only when a change touches a launch, scrolling
-  or memory-heavy path. Security rests on static analysis and review. Resilience to faults goes only as far as the
-  test doubles inject errors, offline and slow replies. Each of these is "not covered" in a report unless the plan
-  names it.
-- **Almost every oracle is an example.** An example proves one input. A property proves a rule for many: a round
-  trip (encode, then decode, gives the original), idempotency (applying twice equals applying once), an invariant
-  (a balance is never negative; a state is never invalid), compatibility (a new implementation agrees with the old
-  one). Properties are the cheaper proof for mappings, codecs and state reducers; prefer one wherever the scenario
-  states a rule and not a single case.
-- **Every input is hand-picked.** A test then finds only what its author thought of. A property checked over a
-  table of boundary values (`@Test(arguments:)`) widens that at almost no cost. Random generation finds more but
-  needs a library, and a new dependency is the developer's decision.
-- **A design comparison has a human oracle** (section 6).
+- **Only functional correctness and appearance are claimed.** Accessibility, performance, security and resilience
+  to faults are "not covered" in a report unless the plan names them.
+- **Prefer a property to an example** wherever the scenario states a rule and not a single case: a round trip, an
+  idempotency, an invariant (a balance is never negative), compatibility with the old implementation. An example
+  proves one input; a property proves the rule.
+- **Widen hand-picked inputs** with a table of boundary values (`@Test(arguments:)`). Random generation needs a
+  library, and a new dependency is the developer's decision.
 
 ## 8. Rule for plans
 
@@ -162,8 +136,8 @@ a person is listed as a manual check. The plan template has the columns: `$ORCHA
    a failure to diagnose.
 5. **No waits.** Time, ids and randomness are injected, so no test sleeps.
 6. **Read the summary.** Read the project's result summary; open raw logs only when the summary is not enough.
-7. **Work in parallel where files do not overlap.** Packages run in separate working copies, with the worker limit
-   the profile sets (`workers`). Never two test runs on one simulator (`device_policy`).
+7. **Work in parallel where files do not overlap.** Packages run in separate working copies, as many at once as the
+   tool allows. Never two test runs on one simulator (`device_policy`).
 8. **One kind per scenario.** A scenario proved by a unit test is not proved again through the UI unless the
    journey on screen is itself the claim.
 
@@ -172,7 +146,24 @@ where the time went and what was left out (`$ORCHARD/templates/test-report.md`).
 
 ## 10. Evidence about the final change
 
-The rule is in `$ORCHARD/docs/principles.md`, "Evidence is about the final change". How it is applied:
+Every claim needs evidence produced in this run and valid for the final change (`$ORCHARD/docs/principles.md`). The
+forms:
+
+| Form | What it shows | Produced by |
+| --- | --- | --- |
+| Test or command record | A check ran on this exact change: command, state of the change, exit status, summary | `evidence.py record` |
+| Network log | What the product sent and what came back: request shape, status, reply shape; tokens and personal data masked | An integration test, a real-backend check, or the product's network logging during a test |
+| Screenshot | A state a person sees, on the running product | The running product, driven to that state by the scenario's test |
+| Screen recording | A journey: several steps, navigation, an animation, a timing | The running product, recorded while the scenario's test runs |
+| Code reference | Where the change does it: `path:line` in the final diff | The diff of the final change |
+| File hash | A file the run must not change stayed the same | `lock_check.py` |
+
+A behaviour a screen can show gets a screenshot or a recording whenever the product can run in this run; a missing
+picture is a named gap in the report and does not block acceptance by itself. A screenshot or a recording is never
+reused: it is captured after the last edit. A check a person does by hand produces no evidence in the run; the
+report lists it as not automated.
+
+How "valid for the final change" is applied:
 
 - Every check is run through `$ORCHARD/scripts/evidence.py record`, which stores the state of the change it ran
   against (commit plus a hash of the uncommitted diff).
@@ -311,7 +302,7 @@ when three things hold; then stop writing tests.
 
 **Consistent with the suite**
 - An existing test that turns red is evidence first, and its source decides which side changes. The code is wrong:
-  fix the code (`$ORCHARD/docs/principles.md`, "Fix the code, never the check"). The approved scenario changed the
+  fix the code, never the check (`$ORCHARD/references/code-standards.md`, part C, section 11). The plan scenario changed the
   behaviour: the expectation changes, and the change names the scenario row. The old expectation had no source or
   held an incidental detail: correct or remove it and say why. Two sources of equal standing disagree: stop and
   ask. An expectation is never edited until it passes with nothing said.

@@ -2,7 +2,8 @@
 """Prove that locked files did not change while a plan was being carried out.
 
   lock_check.py snapshot <snapshot.json> <glob>... [--root R]   record the content hash of every file the globs match
-  lock_check.py verify <snapshot.json>                         list every locked file changed, added or removed
+  lock_check.py verify <snapshot.json>                         list every locked file changed, added or removed,
+                                                               and say when the commit moved
 
 Globs are relative to the root (default: the current directory) and may use ** (for example 'docs/**/*.feature').
 A glob starting with ! removes what it matches from the others (for example '.orchard/**' '!.orchard/runs/**').
@@ -13,9 +14,13 @@ folder does not exist is listed; it too breaks the lock if a matching file appea
 may already carry uncommitted changes when the work starts. Keep the snapshot outside the locked globs, in the
 plan's folder.
 
+In a git repository the snapshot also keeps the commit the work started on. No skill commits, so a different commit
+at verify means someone committed, switched branch or reset while the work was going on; verify lists it like a
+broken lock. Outside git, or before the first commit, nothing is kept and nothing is compared.
+
 Exit codes:
   0   snapshot written; or verify: the lock holds
-  1   verify: a locked file changed, was added or was removed (listed)
+  1   verify: a locked file changed, was added or was removed, or the commit moved (listed)
   2   snapshot: no glob's folder exists
   64  wrong usage, or the snapshot cannot be read
 """
@@ -24,6 +29,7 @@ import glob
 import hashlib
 import json
 import os
+import subprocess
 import sys
 
 
@@ -63,6 +69,15 @@ def digest(path):
         return hashlib.sha256(handle.read()).hexdigest()
 
 
+def head():
+    """The commit the working tree is on, or None outside git or before the first commit."""
+    try:
+        done = subprocess.run(['git', 'rev-parse', '--verify', '-q', 'HEAD'], capture_output=True, text=True)
+    except OSError:
+        return None
+    return done.stdout.strip() if done.returncode == 0 and done.stdout.strip() else None
+
+
 def snapshot(args):
     out = os.path.abspath(args.snapshot)
     os.chdir(args.root)
@@ -74,7 +89,8 @@ def snapshot(args):
     files = {path: digest(path) for path in matched(args.globs)}
     empty = [g for g in adding if g not in absent and not (files_of(g) & set(files))]
     with open(out, 'w', encoding='utf-8') as handle:
-        json.dump({'root': os.getcwd(), 'globs': args.globs, 'files': files, 'empty': empty, 'no_folder': absent},
+        json.dump({'root': os.getcwd(), 'globs': args.globs, 'files': files, 'empty': empty, 'no_folder': absent,
+                   'head': head()},
                   handle, indent=2)
     print('locked %d files -> %s' % (len(files), args.snapshot))
     if empty:
@@ -96,6 +112,9 @@ def verify(args):
     problems = ['changed: %s' % name for name in before if name in now and digest(name) != before[name]]
     problems += ['removed: %s' % name for name in before if name not in now]
     problems += ['added:   %s' % name for name in now if name not in before]
+    started, current = data.get('head'), head()
+    if started and current != started:
+        problems.append('commit:  moved from %s to %s since the snapshot' % (started[:8], (current or 'none')[:8]))
     if problems:
         print('LOCK BROKEN (%d)' % len(problems))
         print('\n'.join(sorted(problems)))
